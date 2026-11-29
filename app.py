@@ -1504,8 +1504,12 @@ def city_search():
     q = request.args.get("q", "").strip()
     if len(q) < 2:
         return jsonify({"results": []})
+    debug = request.args.get("debug") == "1"
     api_key = os.environ.get("GOOGLE_PLACES_KEY", "")
     if not api_key:
+        print("City search: GOOGLE_PLACES_KEY not set")
+        if debug:
+            return jsonify({"results": [], "debug": "GOOGLE_PLACES_KEY not set"})
         return jsonify({"results": []})
     try:
         r = requests.get(
@@ -1513,15 +1517,24 @@ def city_search():
             params={"input": q, "types": "(regions)", "language": "en", "key": api_key},
             timeout=5
         )
-        preds = r.json().get("predictions", [])
+        data = r.json()
+        status = data.get("status", "")
+        if status not in ("OK", "ZERO_RESULTS"):
+            print(f"City search: Google status={status} msg={data.get('error_message','')}")
+        preds = data.get("predictions", [])
         results = [{
             "place_id": p.get("place_id", ""),
             "main_text": p.get("structured_formatting", {}).get("main_text", ""),
             "secondary_text": p.get("structured_formatting", {}).get("secondary_text", ""),
         } for p in preds]
+        if debug:
+            return jsonify({"results": results, "status": status,
+                            "error_message": data.get("error_message", "")})
         return jsonify({"results": results})
     except Exception as e:
         print(f"City search error: {e}")
+        if debug:
+            return jsonify({"results": [], "debug": f"exception: {e}"})
         return jsonify({"results": []})
 
 
