@@ -1326,6 +1326,7 @@ def create_checkout_session():
         # Store birth data in Stripe metadata so we can use it after payment
         session = stripe_lib.checkout.Session.create(
             allowed_payment_method_types=["card"],
+            allow_promotion_codes=True,
             line_items=[{
                 "price_data": {
                     "currency": "eur",
@@ -2111,6 +2112,7 @@ def love_create_checkout_session():
     try:
         session = stripe_lib.checkout.Session.create(
             allowed_payment_method_types=["card"],
+            allow_promotion_codes=True,
             line_items=[{
                 "price_data": {
                     "currency": "eur",
@@ -2698,6 +2700,7 @@ def shadow_create_checkout_session():
     try:
         session = stripe_lib.checkout.Session.create(
             allowed_payment_method_types=["card"],
+            allow_promotion_codes=True,
             line_items=[{
                 "price_data": {
                     "currency": "eur",
