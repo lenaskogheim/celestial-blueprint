@@ -31,7 +31,8 @@
   --serif:'Playfair Display',Georgia,serif;
 }
 * { box-sizing:border-box; margin:0; padding:0; }
-html { scroll-behavior:smooth; background:var(--space); }
+html { scroll-behavior:smooth; background:var(--space); overflow-x:hidden; }
+@supports (overflow:clip) { html, body { overflow-x:clip; } }
 body {
   font-family:var(--serif);
   background:var(--space);
@@ -44,12 +45,13 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline:2px solid v
 
 /* ── THE SKY ── */
 #space {
-  position:fixed; inset:0; width:100vw; height:100vh; height:100lvh;
+  position:fixed; inset:0; width:100%; height:100vh; height:100lvh;
   z-index:0; display:block; pointer-events:none;
   transition:opacity .6s ease;
 }
 body.reading #space { opacity:.45; }
-.page { position:relative; z-index:1; }
+.page { position:relative; z-index:1; overflow-x:hidden; }
+@supports (overflow:clip) { .page { overflow-x:clip; } }
 
 /* ── DISTANCE GAUGE ── */
 .hud {
@@ -62,8 +64,8 @@ body.reading #space { opacity:.45; }
   pointer-events:none;
   transition:opacity .4s ease, transform .4s ease;
 }
-.hud-label { font-family:var(--display); font-size:.62rem; letter-spacing:.28em; text-transform:uppercase; color:var(--lilac); }
-.hud-val { font-family:var(--display); font-size:1.15rem; letter-spacing:.06em; color:var(--ink); font-variant-numeric:tabular-nums; }
+.hud-label { white-space:nowrap; font-family:var(--display); font-size:.62rem; letter-spacing:.28em; text-transform:uppercase; color:var(--lilac); }
+.hud-val { white-space:nowrap; font-family:var(--display); font-size:1.15rem; letter-spacing:.06em; color:var(--ink); font-variant-numeric:tabular-nums; }
 .hud-bar { display:block; height:2px; background:rgba(255,227,236,0.12); border-radius:2px; overflow:hidden; }
 .hud-bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--rose-deep),var(--terra-bright)); transform-origin:left; }
 .hud.arrived .hud-val { color:var(--rose); }
@@ -348,7 +350,7 @@ input::placeholder { color:var(--ink-muted); font-style:italic; }
   .form-row { grid-template-columns:1fr; gap:0; }
   .btn { padding:1.05rem 1.8rem; font-size:.92rem; }
   .message-callout, .business-section, .steps-section { padding:1.8rem 1.5rem; }
-  .hud { left:50%; right:auto; bottom:.8rem; transform:translateX(-50%); min-width:0; flex-direction:row; align-items:center; gap:.7rem; padding:.5rem .9rem; border-radius:999px; }
+  .hud { left:50%; right:auto; bottom:auto; top:calc(env(safe-area-inset-top, 0px) + .7rem); transform:translateX(-50%); min-width:0; flex-direction:row; align-items:center; gap:.7rem; padding:.5rem .9rem; border-radius:999px; }
   .hud-label { font-size:.55rem; letter-spacing:.2em; }
   .hud-val { font-size:.9rem; }
   .hud-bar { display:none; }
