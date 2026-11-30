@@ -2653,7 +2653,12 @@ def shadow():
 
 @app.route("/shadow-new")
 def shadow_new():
-    return render_template("shadow_new.html",
+    return redirect("/shadow")
+
+
+@app.route("/shadow-old")
+def shadow_old():
+    return render_template("shadow_old.html",
         auto_generate=False,
         chart_data="null",
         meta_data="null")
