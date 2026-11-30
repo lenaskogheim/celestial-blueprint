@@ -1362,7 +1362,12 @@ def create_checkout_session():
 
 @app.route("/purpose-new")
 def purpose_new():
-    return render_template("purpose_new.html",
+    return redirect("/purpose")
+
+
+@app.route("/purpose-old")
+def purpose_old():
+    return render_template("purpose_old.html",
         auto_generate=False,
         chart_data="null",
         meta_data="null")
