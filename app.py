@@ -2037,6 +2037,14 @@ def love():
         meta_data="null")
 
 
+@app.route("/love-new")
+def love_new():
+    return render_template("love_new.html",
+        auto_generate=False,
+        chart_data="null",
+        meta_data="null")
+
+
 @app.route("/love/generate", methods=["POST"])
 def love_generate():
     data = request.json
