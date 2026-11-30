@@ -48,21 +48,6 @@ a:focus-visible { outline:2px solid var(--rose); outline-offset:3px; }
 .page { position:relative; z-index:1; overflow-x:hidden; }
 @supports (overflow:clip) { .page { overflow-x:clip; } }
 
-/* ── WAYPOINT GAUGE ── */
-.hud {
-  position:fixed; right:1.6rem; bottom:1.5rem; z-index:5;
-  display:flex; flex-direction:column; gap:.35rem;
-  padding:.75rem 1rem .8rem; min-width:200px;
-  background:rgba(10,7,18,0.55); border:1px solid var(--line);
-  border-radius:10px;
-  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
-  pointer-events:none;
-}
-.hud-label { white-space:nowrap; font-family:var(--display); font-size:.62rem; letter-spacing:.28em; text-transform:uppercase; color:var(--lilac); }
-.hud-val { white-space:nowrap; font-family:var(--display); font-size:1.15rem; letter-spacing:.06em; color:var(--ink); }
-.hud-bar { display:block; height:2px; background:rgba(255,227,236,0.12); border-radius:2px; overflow:hidden; }
-.hud-bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--rose-deep),var(--terra-bright)); }
-
 /* ── SHARED ── */
 .wrap { width:100%; max-width:1120px; margin:0 auto; padding:0 2rem; }
 .scrim { position:relative; }
@@ -99,7 +84,7 @@ header { position:absolute; top:0; left:0; right:0; z-index:2; padding:2.4rem 2r
 @keyframes cue { 0% { top:-40%; } 100% { top:110%; } }
 
 /* ── SECTIONS ── */
-.cb-section { padding:6rem 0 3rem; }
+.cb-section { padding:6rem 0 4rem; }
 .cb-intro { text-align:center; max-width:640px; margin:0 auto; }
 .cb-heading {
   font-family:var(--display); font-size:clamp(1.5rem, 4vw, 2.3rem);
@@ -107,14 +92,12 @@ header { position:absolute; top:0; left:0; right:0; z-index:2; padding:2.4rem 2r
 }
 .cb-desc { font-style:italic; font-size:clamp(1rem, 2vw, 1.16rem); color:var(--ink-soft); line-height:1.85; }
 
-/* one stop on the journey per blueprint: a planet on one side, its card on the other */
-.stop {
-  display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:3rem;
-  min-height:92vh; padding:3rem 0;
+.stops {
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.5rem;
+  max-width:1060px; margin:3.5rem auto 0;
 }
-.stop:nth-child(even) .planet-anchor { order:2; }
-.planet-anchor { height:480px; }
-
+.stop { display:flex; }
+.stop .report-card { max-width:none; }
 .report-card {
   background:var(--glass); border:1px solid var(--line); border-radius:18px;
   -webkit-backdrop-filter:blur(14px) saturate(120%); backdrop-filter:blur(14px) saturate(120%);
@@ -157,17 +140,11 @@ footer {
   .hero { padding:9rem 1.15rem 5rem; }
   .hero-headline { font-size:clamp(2.3rem, 11vw, 3.4rem); }
   .hero-body br { display:none; }
-  .cb-section { padding:4.5rem 0 1rem; }
-  .stop { grid-template-columns:1fr; gap:0; min-height:0; padding:1.5rem 0 3.5rem; }
-  .stop:nth-child(even) .planet-anchor { order:0; }
-  .planet-anchor { height:74vw; }
+  .cb-section { padding:4.5rem 0 2rem; }
+  .stops { margin-top:2.5rem; }
+  .cb-heading { font-size:1.3rem; letter-spacing:.1em; }
   .report-card { padding:2rem 1.5rem; }
   .recode-section { padding:4.5rem 0 4rem; }
-  .hud { left:50%; right:auto; bottom:auto; top:calc(env(safe-area-inset-top, 0px) + .7rem); transform:translateX(-50%); min-width:0; flex-direction:row; align-items:center; gap:.7rem; padding:.5rem .9rem; border-radius:999px; }
-  .hud-label { font-size:.55rem; letter-spacing:.2em; }
-  .hud-val { font-size:.9rem; }
-  .hud-bar { display:none; }
-}
 @media (prefers-reduced-motion:reduce) {
   html { scroll-behavior:auto; }
   .js .rv { opacity:1; transform:none; transition:none; }
@@ -179,12 +156,6 @@ footer {
 <body>
 
 <canvas id="space" aria-hidden="true"></canvas>
-<div class="hud" id="hud" aria-hidden="true">
-  <span class="hud-label" id="hudLabel">Next stop</span>
-  <span class="hud-val" id="hudVal">Jupiter</span>
-  <span class="hud-bar"><i id="hudBar"></i></span>
-</div>
-
 <div class="page">
 
 <header>
@@ -211,8 +182,7 @@ footer {
 
     <div class="stops">
 
-      <div class="stop" data-planet="jupiter">
-        <div class="planet-anchor" aria-hidden="true"></div>
+      <div class="stop">
         <div class="report-card rv">
           <span class="card-eyebrow">Celestial Blueprint</span>
           <div class="card-title">
@@ -225,8 +195,7 @@ footer {
         </div>
       </div>
 
-      <div class="stop" data-planet="venus">
-        <div class="planet-anchor" aria-hidden="true"></div>
+      <div class="stop">
         <div class="report-card rv">
           <span class="card-eyebrow">Celestial Blueprint</span>
           <div class="card-title">
@@ -239,8 +208,7 @@ footer {
         </div>
       </div>
 
-      <div class="stop" data-planet="pluto">
-        <div class="planet-anchor" aria-hidden="true"></div>
+      <div class="stop">
         <div class="report-card rv">
           <span class="card-eyebrow">Celestial Blueprint</span>
           <div class="card-title">
@@ -282,10 +250,10 @@ footer {
 
 <script>
 /* ─────────────────────────────────────────────────────────────
-   A TOUR OF THE BLUEPRINTS
+   A FLIGHT THROUGH SPACE
    One fixed sky. Scroll flies the camera forward through a
-   perspective starfield; Jupiter, Venus and Pluto drift past
-   beside the blueprint each one belongs to.
+   perspective starfield and drifting nebulae, with warp
+   streaks when you scroll fast.
    ───────────────────────────────────────────────────────────── */
 (function () {
   var cvs = document.getElementById('space');
@@ -293,10 +261,6 @@ footer {
   var ctx = cvs.getContext('2d');
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var hudLabel = document.getElementById('hudLabel');
-  var hudVal = document.getElementById('hudVal');
-  var hudBar = document.getElementById('hudBar');
-  var recode = document.getElementById('recode');
 
   var seed = 17;
   function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
@@ -341,156 +305,6 @@ footer {
     }
   }
 
-  /* ── planets: procedural surfaces lit per pixel as real spheres ── */
-  function hash3(x, y, z) {
-    var h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 1440662683);
-    h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
-    return (h >>> 0) / 4294967295;
-  }
-  function vnoise(x, y, z) {
-    var xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
-    var xf = x - xi, yf = y - yi, zf = z - zi;
-    var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf);
-    var a = hash3(xi, yi, zi), b = hash3(xi + 1, yi, zi), c = hash3(xi, yi + 1, zi), d = hash3(xi + 1, yi + 1, zi);
-    var e = hash3(xi, yi, zi + 1), f = hash3(xi + 1, yi, zi + 1), g = hash3(xi, yi + 1, zi + 1), h = hash3(xi + 1, yi + 1, zi + 1);
-    var x1 = a + (b - a) * u, x2 = c + (d - c) * u, x3 = e + (f - e) * u, x4 = g + (h - g) * u;
-    var y1 = x1 + (x2 - x1) * v, y2 = x3 + (x4 - x3) * v;
-    return y1 + (y2 - y1) * w;
-  }
-  function fbm(x, y, z, oct) {
-    var sum = 0, amp = 0.5, fr = 1, norm = 0;
-    for (var i = 0; i < oct; i++) { sum += amp * vnoise(x * fr, y * fr, z * fr); norm += amp; amp *= 0.5; fr *= 2.03; }
-    return sum / norm;
-  }
-  function sstep(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
-  function mix3(c1, c2, t) { return [c1[0] + (c2[0] - c1[0]) * t, c1[1] + (c2[1] - c1[1]) * t, c1[2] + (c2[2] - c1[2]) * t]; }
-
-  // sunlight from the upper left, slightly in front (screen coordinates: y points down)
-  var LIGHT = (function () { var x = -0.55, y = -0.38, z = 0.74, l = Math.sqrt(x * x + y * y + z * z); return [x / l, y / l, z / l]; })();
-
-  // renders a lit sphere into a canvas in small slices so the page never stalls
-  function renderBody(S, albedo, done) {
-    var c = document.createElement('canvas'); c.width = c.height = S;
-    var g = c.getContext('2d'), img = g.createImageData(S, S), d = img.data, R = S / 2, row = 0;
-    function slice() {
-      var end = Math.min(S, row + 20);
-      for (; row < end; row++) {
-        var ny = (row + 0.5 - R) / R;
-        for (var col = 0; col < S; col++) {
-          var nx = (col + 0.5 - R) / R, rr = nx * nx + ny * ny;
-          if (rr > 1) continue;
-          var nz = Math.sqrt(1 - rr);
-          var al = albedo(nx, -ny, nz);
-          var dot = nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2];
-          var lit = Math.pow(Math.max(0, (dot + 0.07) / 1.07), 0.9);
-          var k = (0.025 + 0.975 * lit) * (0.6 + 0.4 * Math.pow(nz, 0.4));
-          var edge = Math.min(1, (1 - Math.sqrt(rr)) * R * 1.5);
-          var i = (row * S + col) * 4;
-          d[i] = Math.min(255, al[0] * k); d[i + 1] = Math.min(255, al[1] * k); d[i + 2] = Math.min(255, al[2] * k); d[i + 3] = 255 * edge;
-        }
-      }
-      if (row < S) setTimeout(slice, 0); else { g.putImageData(img, 0, 0); done(c); }
-    }
-    slice();
-  }
-
-  // band colours from the south pole (-1) to the north pole (+1), blended smoothly between stops
-  var JBANDS = [
-    [-1.00, [138, 120, 106]], [-0.80, [172, 146, 118]], [-0.63, [206, 184, 154]], [-0.50, [178, 132, 96]],
-    [-0.37, [234, 218, 192]], [-0.23, [168, 102, 66]], [-0.09, [238, 226, 202]], [0.03, [230, 208, 172]],
-    [0.16, [158, 96, 62]], [0.30, [232, 214, 184]], [0.44, [186, 142, 106]], [0.60, [214, 194, 164]],
-    [0.80, [172, 150, 126]], [1.00, [140, 122, 108]]
-  ];
-  function bandColour(L) {
-    if (L <= JBANDS[0][0]) return JBANDS[0][1];
-    for (var i = 1; i < JBANDS.length; i++) {
-      if (L <= JBANDS[i][0]) {
-        var t = (L - JBANDS[i - 1][0]) / (JBANDS[i][0] - JBANDS[i - 1][0]);
-        return mix3(JBANDS[i - 1][1], JBANDS[i][1], t * t * (3 - 2 * t));
-      }
-    }
-    return JBANDS[JBANDS.length - 1][1];
-  }
-  function jupiterAlbedo(x, y, z) {
-    var lon = Math.atan2(x, z);
-    var t1 = fbm(x * 2.2 + 5, y * 2.2, z * 2.2, 4);
-    var t2 = fbm(x * 6 + 1, y * 6 + 3, z * 6, 4);
-    // bands bend and ripple where the winds shear
-    var L = y + (t1 - 0.5) * 0.09 + Math.sin(lon * 3.2 + y * 22) * 0.012 + (t2 - 0.5) * 0.035;
-    var col = bandColour(L);
-    // long thin streaks along the bands
-    var st = fbm(x * 3.5 + 9, y * 46, z * 3.5, 3);
-    // the Great Red Spot with its pale collar
-    var dl = (lon - 0.38) / 0.27, dt = (y + 0.355) / 0.085;
-    var dd = Math.sqrt(dl * dl + dt * dt) + (t2 - 0.5) * 0.18;
-    var collar = sstep(0.85, 1.05, dd) * (1 - sstep(1.05, 1.5, dd));
-    col = mix3(col, [240, 226, 204], collar * 0.55);
-    var spot = 1 - sstep(0.55, 1.0, dd);
-    col = mix3(col, mix3([206, 112, 74], [188, 92, 60], sstep(0.2, 0.6, t1)), spot * 0.9);
-    // a few small white ovals in the south
-    for (var o = 0; o < 3; o++) {
-      var ol = (lon - (-0.7 + o * 0.55)) / 0.07, ot = (y + 0.56) / 0.035;
-      var ov = 1 - sstep(0.5, 1.1, Math.sqrt(ol * ol + ot * ot));
-      col = mix3(col, [246, 240, 228], ov * 0.75);
-    }
-    var fine = 0.9 + 0.2 * st;
-    return [col[0] * fine, col[1] * fine, col[2] * fine];
-  }
-  // Venus: a world wrapped in pale sulphur-cream cloud, with soft sweeping chevrons
-  function venusAlbedo(x, y, z) {
-    var lon = Math.atan2(x, z);
-    var w = fbm(x * 1.8 + 4, y * 1.8, z * 1.8, 4);
-    var L = y + (w - 0.5) * 0.3 + Math.sin(lon * 1.6) * 0.08 * (1 - Math.abs(y));
-    var b = fbm(x * 2.4 + 1, L * 8, z * 2.4, 4);
-    var col = mix3([238, 190, 150], [255, 242, 216], sstep(0.28, 0.76, b));
-    col = mix3(col, [250, 196, 182], sstep(0.5, 0.95, Math.abs(y)) * 0.45);
-    var fine = 0.95 + 0.1 * fbm(x * 9, y * 9, z * 9, 2);
-    return [col[0] * fine, col[1] * fine, col[2] * fine];
-  }
-  // Pluto: tan nitrogen ice, the dark red Cthulhu region, the pale heart (Tombaugh Regio)
-  function plutoAlbedo(x, y, z) {
-    var lat = Math.asin(Math.max(-1, Math.min(1, y))), lon = Math.atan2(x, z);
-    var n1 = fbm(x * 2.6 + 11, y * 2.6, z * 2.6, 5);
-    var n2 = fbm(x * 9 + 2, y * 9 + 5, z * 9, 4);
-    var n3 = fbm(x * 1.5 + 3, y * 1.5 + 7, z * 1.5 + 1, 3);
-    var col = mix3([142, 112, 90], [212, 186, 156], sstep(0.28, 0.78, n1));
-    col = mix3(col, [222, 208, 192], sstep(0.5, 0.95, y * 0.85 + (n3 - 0.5) * 0.6));
-    var dl = (lon + 0.95) / 0.78, dt = (lat + 0.1) / 0.3;
-    var cth = 1 - sstep(0.5, 1.1, Math.sqrt(dl * dl + dt * dt) + (n1 - 0.5) * 0.8);
-    col = mix3(col, [82, 40, 30], cth * 0.9);
-    var kl = (lon - 1.15) / 0.32, kt = (lat + 0.18) / 0.2;
-    var kr = 1 - sstep(0.45, 1.15, Math.sqrt(kl * kl + kt * kt) + (n2 - 0.5) * 0.7);
-    col = mix3(col, [100, 56, 42], kr * 0.65);
-    var hl = (lon - 0.03) / 0.34, ht = (lat - 0.28) / 0.44;
-    var sp = 1 - sstep(0.55, 1.12, Math.sqrt(hl * hl + ht * ht) + (n3 - 0.5) * 0.45);
-    var el2 = (lon - 0.5) / 0.33, et = (lat - 0.42) / 0.28;
-    var east = 1 - sstep(0.45, 1.15, Math.sqrt(el2 * el2 + et * et) + (n1 - 0.5) * 0.7);
-    var heart = Math.max(sp * 0.92, east * 0.7);
-    col = mix3(col, mix3([226, 216, 204], [244, 238, 230], sstep(0.35, 0.7, n2)), heart);
-    var fine = 0.9 + 0.2 * n2;
-    return [col[0] * fine, col[1] * fine, col[2] * fine];
-  }
-
-
-  var PLANETS = {
-    jupiter: { name: 'Jupiter', albedo: jupiterAlbedo, glow: '255,186,128', haze: '255,222,184', squash: 0.935, size: 1.0 },
-    venus:   { name: 'Venus',   albedo: venusAlbedo,   glow: '255,160,186', haze: '255,226,210', squash: 1,     size: 0.86 },
-    pluto:   { name: 'Pluto',   albedo: plutoAlbedo,   glow: '140,160,255', haze: '150,185,255', squash: 1,     size: 0.74 }
-  };
-  var stops = Array.prototype.map.call(document.querySelectorAll('.stop'), function (el) {
-    return { el: el, anchor: el.querySelector('.planet-anchor'), planet: PLANETS[el.getAttribute('data-planet')] };
-  });
-
-  // render the three surfaces one after another, in the background
-  setTimeout(function () {
-    var S = window.innerWidth >= 760 ? 480 : 360, i = 0;
-    (function next() {
-      if (i >= stops.length) return;
-      var pl = stops[i].planet;
-      renderBody(S, pl.albedo, function (c) { pl.tex = c; i++; next(); });
-    })();
-  }, 60);
-
   function resize() {
     DPR = Math.min(window.devicePixelRatio || 1, 1.75);
     W = cvs.clientWidth || window.innerWidth;
@@ -517,33 +331,6 @@ footer {
     mx = (e.clientX / W - 0.5); my = (e.clientY / H - 0.5);
   }, { passive: true });
 
-  function drawPlanet(pl, px, py, r, close) {
-    // coloured light the planet throws into the sky around it
-    var glowR = r * 2.8;
-    var g = ctx.createRadialGradient(px, py, r * 0.7, px, py, glowR);
-    g.addColorStop(0, 'rgba(' + pl.glow + ',' + (0.10 + close * 0.16).toFixed(3) + ')');
-    g.addColorStop(0.4, 'rgba(' + pl.glow + ',' + (0.03 + close * 0.05).toFixed(3) + ')');
-    g.addColorStop(1, 'rgba(' + pl.glow + ',0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, glowR, 0, 6.2832); ctx.fill();
-    if (!pl.tex) return;
-    ctx.save();
-    ctx.translate(px, py);
-    if (pl.squash !== 1) { ctx.rotate(-0.05); ctx.scale(1, pl.squash); }
-    ctx.drawImage(pl.tex, -r, -r, r * 2, r * 2);
-    var hz = ctx.createRadialGradient(0, 0, r * 0.97, 0, 0, r * 1.07);
-    hz.addColorStop(0, 'rgba(' + pl.haze + ',0)');
-    hz.addColorStop(0.35, 'rgba(' + pl.haze + ',0.22)');
-    hz.addColorStop(1, 'rgba(' + pl.haze + ',0)');
-    ctx.fillStyle = hz; ctx.beginPath(); ctx.arc(0, 0, r * 1.07, 0, 6.2832); ctx.fill();
-    ctx.restore();
-  }
-
-  function setHud(label, val) {
-    var key = label + '|' + val;
-    if (key === hudKey) return;
-    hudKey = key; hudLabel.textContent = label; hudVal.textContent = val;
-  }
-
   function frame(now) {
     var dt = Math.min(0.05, (now - last) / 1000); last = now;
     var tp = targetProgress();
@@ -557,25 +344,6 @@ footer {
     var camZ = p * TRAVEL + drift;
     var ox = W * 0.5, oy = H * 0.5;
     var tsec = (now - t0) / 1000;
-
-    /* where each planet sits right now */
-    var placed = [], nearest = null, nearestT = 9, nextUp = null;
-    for (var s = 0; s < stops.length; s++) {
-      var st = stops[s], rc = st.anchor.getBoundingClientRect();
-      var ay = rc.top + rc.height / 2, ax = rc.left + rc.width / 2;
-      var t = (ay - H / 2) / H;
-      if (Math.abs(t) < Math.abs(nearestT)) { nearestT = t; nearest = st; }
-      if (t > 0.45 && !nextUp) nextUp = st;
-      if (Math.abs(t) > 1.4) continue;
-      var close = Math.exp(-t * t * 2.6);
-      var base = (mobile ? Math.min(W * 0.33, rc.height * 0.46) : Math.min(rc.width * 0.42, rc.height * 0.46)) * st.planet.size;
-      var r = base * (0.62 + 0.38 * close);
-      var side = (s % 2 ? 1 : -1);
-      var py = H / 2 + t * H * (mobile ? 0.9 : 0.72) - cy * 0.25;
-      var px = ax + (mobile ? 0 : side * t * base * 0.35) - cx * 0.25;
-      if (!reduce) py += Math.sin(tsec * 0.5 + s * 2) * 3;
-      placed.push({ pl: st.planet, x: px, y: py, r: r, close: close });
-    }
 
     /* sky */
     ctx.globalCompositeOperation = 'source-over';
@@ -629,15 +397,6 @@ footer {
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
 
-    for (var q = 0; q < placed.length; q++) drawPlanet(placed[q].pl, placed[q].x, placed[q].y, placed[q].r, placed[q].close);
-
-    /* waypoint gauge */
-    var recodeTop = recode.getBoundingClientRect().top;
-    if (recodeTop < H * 0.55) setHud('Now entering', 'Deep space');
-    else if (nearest && Math.abs(nearestT) < 0.45) setHud('Now passing', nearest.planet.name);
-    else if (nextUp) setHud('Next stop', nextUp.planet.name);
-    else setHud('Next stop', 'Deep space');
-    hudBar.style.width = (p * 100).toFixed(2) + '%';
 
     requestAnimationFrame(frame);
   }
