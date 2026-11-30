@@ -1165,72 +1165,101 @@ var PAYMENT_SESSION_ID = {% if auto_generate and chart_data and chart_data != 'n
     }
   }
 
-  /* ── Pluto texture: tan ice, the dark red Cthulhu band, the bright heart ── */
-  function blobs(g, n, x0, y0, w, h, cols, rmin, rmax, aMin, aMax) {
-    for (var i = 0; i < n; i++) {
-      g.globalAlpha = aMin + rnd() * (aMax - aMin);
-      g.fillStyle = cols[Math.floor(rnd() * cols.length)];
-      g.beginPath(); g.arc(x0 + rnd() * w, y0 + rnd() * h, rmin + rnd() * (rmax - rmin), 0, Math.PI * 2); g.fill();
-    }
-    g.globalAlpha = 1;
+  /* ── Pluto and Charon: procedural surface maps, lit per pixel as real spheres ── */
+  function hash3(x, y, z) {
+    var h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 1440662683);
+    h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
+    return (h >>> 0) / 4294967295;
   }
-  var planetTex = (function () {
-    var S = 512, R = S / 2, c = document.createElement('canvas'); c.width = c.height = S;
-    var g = c.getContext('2d');
-    g.save();
-    g.beginPath(); g.arc(R, R, R, 0, Math.PI * 2); g.clip();
-    g.fillStyle = '#C9AE90'; g.fillRect(0, 0, S, S);
-    var old = seed; seed = 777;
-    try { g.filter = 'blur(14px)'; } catch (e) {}
-    blobs(g, 320, 0, 0, S, S, ['#E2CDB3', '#B0907A', '#D6BEA2', '#9C7C68'], 6, 28, 0.12, 0.32);
-    // Cthulhu: a long dark red-brown band along the equator, left of the heart
-    try { g.filter = 'blur(18px)'; } catch (e) {}
-    blobs(g, 260, 0, R * 1.02, S * 0.56, R * 0.42, ['#5E2E22', '#743A2A', '#4E241C'], 8, 26, 0.18, 0.4);
-    // Tombaugh Regio: the bright heart
-    try { g.filter = 'blur(12px)'; } catch (e) {}
-    g.fillStyle = '#F6EFE6';
-    g.globalAlpha = 0.95;
-    var hx = S * 0.62, hy = S * 0.5;
-    g.beginPath(); g.ellipse(hx - 30, hy - 8, 62, 74, -0.25, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.ellipse(hx + 52, hy - 22, 58, 52, 0.2, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.moveTo(hx - 92, hy + 8); g.lineTo(hx + 104, hy - 6); g.lineTo(hx + 8, hy + 110); g.closePath(); g.fill();
-    g.globalAlpha = 1;
-    try { g.filter = 'blur(4px)'; } catch (e) {}
-    blobs(g, 140, 0, 0, S, S, ['#FFFFFF', '#8E6E5C', '#E9DCCB'], 2, 7, 0.06, 0.18);
-    try { g.filter = 'none'; } catch (e) {}
-    seed = old;
-    var limb = g.createRadialGradient(R, R, R * 0.6, R, R, R);
-    limb.addColorStop(0, 'rgba(40,30,50,0)'); limb.addColorStop(1, 'rgba(40,30,50,0.5)');
-    g.fillStyle = limb; g.fillRect(0, 0, S, S);
-    var sh = g.createLinearGradient(S * 0.18, S * 0.12, S * 0.95, S * 0.9);
-    sh.addColorStop(0, 'rgba(6,8,22,0)'); sh.addColorStop(0.5, 'rgba(6,8,22,0.06)');
-    sh.addColorStop(0.78, 'rgba(8,10,28,0.55)'); sh.addColorStop(1, 'rgba(6,8,22,0.9)');
-    g.fillStyle = sh; g.fillRect(0, 0, S, S);
-    g.restore();
-    return c;
-  })();
+  function vnoise(x, y, z) {
+    var xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+    var xf = x - xi, yf = y - yi, zf = z - zi;
+    var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf);
+    var a = hash3(xi, yi, zi), b = hash3(xi + 1, yi, zi), c = hash3(xi, yi + 1, zi), d = hash3(xi + 1, yi + 1, zi);
+    var e = hash3(xi, yi, zi + 1), f = hash3(xi + 1, yi, zi + 1), g = hash3(xi, yi + 1, zi + 1), h = hash3(xi + 1, yi + 1, zi + 1);
+    var x1 = a + (b - a) * u, x2 = c + (d - c) * u, x3 = e + (f - e) * u, x4 = g + (h - g) * u;
+    var y1 = x1 + (x2 - x1) * v, y2 = x3 + (x4 - x3) * v;
+    return y1 + (y2 - y1) * w;
+  }
+  function fbm(x, y, z, oct) {
+    var sum = 0, amp = 0.5, fr = 1, norm = 0;
+    for (var i = 0; i < oct; i++) { sum += amp * vnoise(x * fr, y * fr, z * fr); norm += amp; amp *= 0.5; fr *= 2.03; }
+    return sum / norm;
+  }
+  function sstep(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+  function mix3(c1, c2, t) { return [c1[0] + (c2[0] - c1[0]) * t, c1[1] + (c2[1] - c1[1]) * t, c1[2] + (c2[2] - c1[2]) * t]; }
 
-  /* Charon: grey, with its dark red polar cap */
-  var charonTex = (function () {
-    var S = 256, R = S / 2, c = document.createElement('canvas'); c.width = c.height = S;
-    var g = c.getContext('2d');
-    g.save(); g.beginPath(); g.arc(R, R, R, 0, Math.PI * 2); g.clip();
-    g.fillStyle = '#9E9894'; g.fillRect(0, 0, S, S);
-    var old = seed; seed = 4321;
-    try { g.filter = 'blur(10px)'; } catch (e) {}
-    blobs(g, 200, 0, 0, S, S, ['#B8B2AC', '#837C78', '#ABA49F'], 3, 14, 0.15, 0.35);
-    var cap = g.createRadialGradient(R, -R * 0.1, 0, R, -R * 0.1, R * 0.75);
-    cap.addColorStop(0, 'rgba(110,44,36,0.9)'); cap.addColorStop(1, 'rgba(110,44,36,0)');
-    g.fillStyle = cap; g.fillRect(0, 0, S, S);
-    try { g.filter = 'none'; } catch (e) {}
-    seed = old;
-    var sh = g.createLinearGradient(S * 0.18, S * 0.12, S * 0.95, S * 0.9);
-    sh.addColorStop(0, 'rgba(6,8,22,0)'); sh.addColorStop(0.55, 'rgba(6,8,22,0.1)');
-    sh.addColorStop(0.8, 'rgba(8,10,28,0.6)'); sh.addColorStop(1, 'rgba(6,8,22,0.92)');
-    g.fillStyle = sh; g.fillRect(0, 0, S, S);
-    g.restore();
-    return c;
-  })();
+  // sunlight from the upper left, slightly in front (screen coordinates: y points down)
+  var LIGHT = (function () { var x = -0.55, y = -0.38, z = 0.74, l = Math.sqrt(x * x + y * y + z * z); return [x / l, y / l, z / l]; })();
+
+  // renders a lit sphere into a canvas in small slices so the page never stalls
+  function renderBody(S, albedo, done) {
+    var c = document.createElement('canvas'); c.width = c.height = S;
+    var g = c.getContext('2d'), img = g.createImageData(S, S), d = img.data, R = S / 2, row = 0;
+    function slice() {
+      var end = Math.min(S, row + 20);
+      for (; row < end; row++) {
+        var ny = (row + 0.5 - R) / R;
+        for (var col = 0; col < S; col++) {
+          var nx = (col + 0.5 - R) / R, rr = nx * nx + ny * ny;
+          if (rr > 1) continue;
+          var nz = Math.sqrt(1 - rr);
+          var al = albedo(nx, -ny, nz);
+          var dot = nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2];
+          var lit = Math.pow(Math.max(0, (dot + 0.07) / 1.07), 0.9);
+          var k = (0.025 + 0.975 * lit) * (0.6 + 0.4 * Math.pow(nz, 0.4));
+          var edge = Math.min(1, (1 - Math.sqrt(rr)) * R * 1.5);
+          var i = (row * S + col) * 4;
+          d[i] = Math.min(255, al[0] * k); d[i + 1] = Math.min(255, al[1] * k); d[i + 2] = Math.min(255, al[2] * k); d[i + 3] = 255 * edge;
+        }
+      }
+      if (row < S) setTimeout(slice, 0); else { g.putImageData(img, 0, 0); done(c); }
+    }
+    slice();
+  }
+
+  // Pluto: tan nitrogen ice, the dark red Cthulhu region, the pale heart (Tombaugh Regio)
+  function plutoAlbedo(x, y, z) {
+    var lat = Math.asin(Math.max(-1, Math.min(1, y))), lon = Math.atan2(x, z);
+    var n1 = fbm(x * 2.6 + 11, y * 2.6, z * 2.6, 5);
+    var n2 = fbm(x * 9 + 2, y * 9 + 5, z * 9, 4);
+    var n3 = fbm(x * 1.5 + 3, y * 1.5 + 7, z * 1.5 + 1, 3);
+    var col = mix3([142, 112, 90], [212, 186, 156], sstep(0.28, 0.78, n1));
+    col = mix3(col, [222, 208, 192], sstep(0.5, 0.95, y * 0.85 + (n3 - 0.5) * 0.6));
+    var dl = (lon + 0.95) / 0.78, dt = (lat + 0.1) / 0.3;
+    var cth = 1 - sstep(0.5, 1.1, Math.sqrt(dl * dl + dt * dt) + (n1 - 0.5) * 0.8);
+    col = mix3(col, [82, 40, 30], cth * 0.9);
+    var kl = (lon - 1.15) / 0.32, kt = (lat + 0.18) / 0.2;
+    var kr = 1 - sstep(0.45, 1.15, Math.sqrt(kl * kl + kt * kt) + (n2 - 0.5) * 0.7);
+    col = mix3(col, [100, 56, 42], kr * 0.65);
+    var hl = (lon - 0.03) / 0.34, ht = (lat - 0.28) / 0.44;
+    var sp = 1 - sstep(0.55, 1.12, Math.sqrt(hl * hl + ht * ht) + (n3 - 0.5) * 0.45);
+    var el2 = (lon - 0.5) / 0.33, et = (lat - 0.42) / 0.28;
+    var east = 1 - sstep(0.45, 1.15, Math.sqrt(el2 * el2 + et * et) + (n1 - 0.5) * 0.7);
+    var heart = Math.max(sp * 0.92, east * 0.7);
+    col = mix3(col, mix3([226, 216, 204], [244, 238, 230], sstep(0.35, 0.7, n2)), heart);
+    var fine = 0.9 + 0.2 * n2;
+    return [col[0] * fine, col[1] * fine, col[2] * fine];
+  }
+
+  // Charon: neutral grey water ice with the dark red Mordor cap at its north pole
+  function charonAlbedo(x, y, z) {
+    var n1 = fbm(x * 3 + 40, y * 3, z * 3, 5), n2 = fbm(x * 10, y * 10, z * 10 + 9, 3);
+    var col = mix3([112, 106, 102], [184, 178, 172], sstep(0.28, 0.76, n1));
+    var cap = sstep(0.55, 0.9, y + (n1 - 0.5) * 0.4);
+    col = mix3(col, [102, 50, 40], cap * 0.85);
+    var fine = 0.88 + 0.24 * n2;
+    return [col[0] * fine, col[1] * fine, col[2] * fine];
+  }
+
+  var planetTex = null, charonTex = null;
+  setTimeout(function () {
+    var big = window.innerWidth >= 760;
+    renderBody(big ? 560 : 400, plutoAlbedo, function (c) {
+      planetTex = c;
+      renderBody(big ? 300 : 220, charonAlbedo, function (c2) { charonTex = c2; });
+    });
+  }, 60);
 
   /* ── sizing ── */
   function resize() {
@@ -1393,17 +1422,14 @@ var PAYMENT_SESSION_ID = {% if auto_generate and chart_data and chart_data != 'n
     var cx2 = vx + Math.cos(cAng) * orbit, cy2 = vy + Math.sin(cAng) * Math.min(r * 0.42, H * 0.12);
     var charonFront = Math.sin(cAng) > 0;
     function drawCharon() {
-      if (r < 6) return;
+      if (r < 6 || !charonTex) return;
       ctx.globalAlpha = Math.min(1, (r - 6) / 12);
       ctx.drawImage(charonTex, cx2 - cr, cy2 - cr, cr * 2, cr * 2);
       ctx.globalAlpha = 1;
     }
     if (!charonFront) drawCharon();
-    if (r > 3) {
-      ctx.save();
-      ctx.translate(vx, vy);
-      ctx.drawImage(planetTex, -r, -r, r * 2, r * 2);
-      ctx.restore();
+    if (r > 3 && planetTex) {
+      ctx.drawImage(planetTex, vx - r, vy - r, r * 2, r * 2);
     }
     if (charonFront) drawCharon();
     // bright core while it is still a point of light
@@ -1415,11 +1441,13 @@ var PAYMENT_SESSION_ID = {% if auto_generate and chart_data and chart_data != 'n
       ctx.fillStyle = core; ctx.beginPath(); ctx.arc(vx, vy, r + 6, 0, 6.2832); ctx.fill();
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     }
-    // thin atmosphere rim on the lit limb
-    if (r > 20) {
-      ctx.strokeStyle = 'rgba(214,224,255,0.30)';
-      ctx.lineWidth = Math.max(1, r * 0.012);
-      ctx.beginPath(); ctx.arc(vx, vy, r * 1.005, Math.PI * 0.75, Math.PI * 1.75); ctx.stroke();
+    // Pluto's thin blue haze, softest glow around the limb
+    if (r > 10 && planetTex) {
+      var hz = ctx.createRadialGradient(vx, vy, r * 0.97, vx, vy, r * 1.07);
+      hz.addColorStop(0, 'rgba(140,175,255,0)');
+      hz.addColorStop(0.35, 'rgba(150,185,255,0.26)');
+      hz.addColorStop(1, 'rgba(150,185,255,0)');
+      ctx.fillStyle = hz; ctx.beginPath(); ctx.arc(vx, vy, r * 1.07, 0, 6.2832); ctx.fill();
     }
 
     /* the distance gauge */
