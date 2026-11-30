@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lunabylena: Astrology Reports</title>
+<meta name="description" content="Personalised astrology reports by Lunabylena. Life Purpose, Career & Personal Brand blueprints based on your birth chart.">
+<meta name="theme-color" content="#07050D">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --space:#06050C;
+  --glass:rgba(18,11,24,0.62);
+  --line:rgba(255,227,236,0.14);
+  --line-strong:rgba(255,227,236,0.28);
+  --ink:#F4EDEA;
+  --ink-soft:rgba(240,226,232,0.82);
+  --ink-muted:rgba(226,204,214,0.60);
+  --rose:#F4A9C0;
+  --rose-deep:#AA3157;
+  --terra:#C04C2D;
+  --terra-bright:#E77850;
+  --lilac:#CDB6EC;
+  --cream:#EFEBEA;
+  --display:Impact,'Arial Narrow Bold','Haettenschweiler',sans-serif;
+  --serif:'Playfair Display',Georgia,serif;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; background:var(--space); overflow-x:hidden; }
+@supports (overflow:clip) { html, body { overflow-x:clip; } }
+body {
+  font-family:var(--serif);
+  background:var(--space);
+  color:var(--ink);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+::selection { background:var(--rose-deep); color:#fff; }
+a:focus-visible { outline:2px solid var(--rose); outline-offset:3px; }
+
+/* ── THE SKY ── */
+#space {
+  position:fixed; inset:0; width:100%; height:100vh; height:100lvh;
+  z-index:0; display:block; pointer-events:none;
+}
+.page { position:relative; z-index:1; overflow-x:hidden; }
+@supports (overflow:clip) { .page { overflow-x:clip; } }
+
+/* ── WAYPOINT GAUGE ── */
+.hud {
+  position:fixed; right:1.6rem; bottom:1.5rem; z-index:5;
+  display:flex; flex-direction:column; gap:.35rem;
+  padding:.75rem 1rem .8rem; min-width:200px;
+  background:rgba(10,7,18,0.55); border:1px solid var(--line);
+  border-radius:10px;
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  pointer-events:none;
+}
+.hud-label { white-space:nowrap; font-family:var(--display); font-size:.62rem; letter-spacing:.28em; text-transform:uppercase; color:var(--lilac); }
+.hud-val { white-space:nowrap; font-family:var(--display); font-size:1.15rem; letter-spacing:.06em; color:var(--ink); }
+.hud-bar { display:block; height:2px; background:rgba(255,227,236,0.12); border-radius:2px; overflow:hidden; }
+.hud-bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--rose-deep),var(--terra-bright)); }
+
+/* ── SHARED ── */
+.wrap { width:100%; max-width:1120px; margin:0 auto; padding:0 2rem; }
+.scrim { position:relative; }
+.scrim::before {
+  content:''; position:absolute; inset:-16% -12%; z-index:-1; pointer-events:none;
+  background:radial-gradient(closest-side, rgba(7,5,13,0.62), rgba(7,5,13,0.3) 62%, rgba(7,5,13,0) 100%);
+}
+.js .rv { opacity:0; transform:translateY(22px); transition:opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
+.js .rv.in { opacity:1; transform:none; }
+
+/* ── HEADER + HERO ── */
+header { position:absolute; top:0; left:0; right:0; z-index:2; padding:2.4rem 2rem 0; text-align:center; }
+.logo { width:clamp(100px, 16vw, 150px); height:auto; filter:invert(1); opacity:.92; }
+.hero {
+  min-height:100vh; min-height:100svh;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:9rem 2rem 6rem; text-align:center;
+}
+.hero-inner { max-width:900px; }
+.hero-headline {
+  font-family:var(--display); font-weight:400;
+  font-size:clamp(2.6rem, 6.4vw, 5.4rem);
+  line-height:.98; letter-spacing:.02em; text-transform:uppercase;
+  margin-bottom:1.6rem; text-wrap:balance;
+}
+.hero-headline .h1 { color:var(--rose); }
+.hero-headline .h2 { color:var(--terra-bright); }
+.hero-body {
+  font-size:clamp(1.02rem, 1.7vw, 1.25rem); font-style:italic;
+  color:var(--ink-soft); line-height:1.75; max-width:760px; margin:0 auto;
+}
+.scroll-cue { margin-top:3.2rem; display:inline-block; width:1px; height:56px; background:linear-gradient(var(--line-strong), rgba(255,227,236,0)); position:relative; overflow:hidden; }
+.scroll-cue::after { content:''; position:absolute; left:0; top:-40%; width:1px; height:40%; background:var(--rose); animation:cue 2.2s ease-in-out infinite; }
+@keyframes cue { 0% { top:-40%; } 100% { top:110%; } }
+
+/* ── SECTIONS ── */
+.cb-section { padding:6rem 0 3rem; }
+.cb-intro { text-align:center; max-width:640px; margin:0 auto; }
+.cb-heading {
+  font-family:var(--display); font-size:clamp(1.5rem, 4vw, 2.3rem);
+  letter-spacing:.18em; text-transform:uppercase; color:var(--rose); margin-bottom:1.25rem;
+}
+.cb-desc { font-style:italic; font-size:clamp(1rem, 2vw, 1.16rem); color:var(--ink-soft); line-height:1.85; }
+
+/* one stop on the journey per blueprint: a planet on one side, its card on the other */
+.stop {
+  display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:3rem;
+  min-height:92vh; padding:3rem 0;
+}
+.stop:nth-child(even) .planet-anchor { order:2; }
+.planet-anchor { height:480px; }
+
+.report-card {
+  background:var(--glass); border:1px solid var(--line); border-radius:18px;
+  -webkit-backdrop-filter:blur(14px) saturate(120%); backdrop-filter:blur(14px) saturate(120%);
+  box-shadow:0 30px 80px rgba(0,0,0,0.35);
+  padding:2.4rem 2.2rem; color:inherit;
+  display:flex; flex-direction:column; gap:.9rem;
+  max-width:460px; width:100%; justify-self:center;
+}
+.card-eyebrow { font-family:var(--display); font-size:.72rem; letter-spacing:.3em; text-transform:uppercase; color:var(--lilac); }
+.card-title { font-family:var(--display); font-size:clamp(2rem, 3.4vw, 2.6rem); line-height:.95; letter-spacing:.02em; text-transform:uppercase; }
+.card-title .t1 { color:var(--rose); display:block; }
+.card-title .t2 { color:var(--terra-bright); display:block; }
+.card-desc { font-style:italic; font-size:1.02rem; color:var(--ink-soft); line-height:1.75; }
+.card-price {
+  font-family:var(--display); font-size:1.05rem; letter-spacing:.1em; color:var(--ink);
+  margin-top:.4rem; padding-top:1rem; border-top:1px solid var(--line);
+}
+.card-cta {
+  display:inline-block; align-self:flex-start; margin-top:.3rem;
+  padding:.95rem 1.9rem; background:var(--terra); color:var(--cream);
+  font-family:var(--display); font-size:.82rem; letter-spacing:.2em; text-transform:uppercase;
+  text-decoration:none; border:1px solid rgba(255,220,200,0.25); border-radius:999px;
+  box-shadow:0 12px 34px rgba(192,76,45,0.32);
+  transition:background-color .16s ease-out, transform .16s ease-out, box-shadow .16s ease-out;
+}
+.card-cta:hover { background:var(--rose-deep); transform:translateY(-2px); box-shadow:0 18px 40px rgba(170,49,87,0.4); }
+
+.recode-section { padding:7rem 0 6rem; }
+.recode-section .report-card { margin:3rem auto 0; }
+
+footer {
+  padding:3rem 2rem 3.5rem; text-align:center;
+  font-family:var(--display); font-size:.72rem; letter-spacing:.3em; text-transform:uppercase; color:var(--rose);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width:760px) {
+  .wrap { padding:0 1.15rem; }
+  header { padding-top:4.2rem; }
+  .hero { padding:9rem 1.15rem 5rem; }
+  .hero-headline { font-size:clamp(2.3rem, 11vw, 3.4rem); }
+  .hero-body br { display:none; }
+  .cb-section { padding:4.5rem 0 1rem; }
+  .stop { grid-template-columns:1fr; gap:0; min-height:0; padding:1.5rem 0 3.5rem; }
+  .stop:nth-child(even) .planet-anchor { order:0; }
+  .planet-anchor { height:74vw; }
+  .report-card { padding:2rem 1.5rem; }
+  .recode-section { padding:4.5rem 0 4rem; }
+  .hud { left:50%; right:auto; bottom:auto; top:calc(env(safe-area-inset-top, 0px) + .7rem); transform:translateX(-50%); min-width:0; flex-direction:row; align-items:center; gap:.7rem; padding:.5rem .9rem; border-radius:999px; }
+  .hud-label { font-size:.55rem; letter-spacing:.2em; }
+  .hud-val { font-size:.9rem; }
+  .hud-bar { display:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto; }
+  .js .rv { opacity:1; transform:none; transition:none; }
+  .scroll-cue::after { animation:none; }
+  .card-cta { transition:none; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="space" aria-hidden="true"></canvas>
+<div class="hud" id="hud" aria-hidden="true">
+  <span class="hud-label" id="hudLabel">Next stop</span>
+  <span class="hud-val" id="hudVal">Jupiter</span>
+  <span class="hud-bar"><i id="hudBar"></i></span>
+</div>
+
+<div class="page">
+
+<header>
+  <img src="/static/luna-logo.png" alt="Luna by Lena" class="logo">
+</header>
+
+<section class="hero">
+  <div class="hero-inner scrim">
+    <h1 class="hero-headline">
+      <span class="h1">You already are who you&rsquo;re</span><br>
+      <span class="h2">trying to become.</span>
+    </h1>
+    <p class="hero-body">Luna by Lena helps you remember that through astrology, identity work,<br>and the science of how we actually create our reality.</p>
+  </div>
+  <span class="scroll-cue" aria-hidden="true"></span>
+</section>
+
+<section class="cb-section">
+  <div class="wrap">
+    <div class="cb-intro scrim rv">
+      <p class="cb-heading">✦ Celestial Blueprints ✦</p>
+      <p class="cb-desc">Your birth chart is a map of who you came here to be. These reports read that map, in depth, in your specific chart, not your Sun sign.</p>
+    </div>
+
+    <div class="stops">
+
+      <div class="stop" data-planet="jupiter">
+        <div class="planet-anchor" aria-hidden="true"></div>
+        <div class="report-card rv">
+          <span class="card-eyebrow">Celestial Blueprint</span>
+          <div class="card-title">
+            <span class="t1">The Purpose</span>
+            <span class="t2">Blueprint</span>
+          </div>
+          <p class="card-desc">Life Purpose, Career &amp; Personal Brand. A deep-dive into who you are, what you&rsquo;re here to do, and how to build a life and business that fits your soul.</p>
+          <span class="card-price">€27</span>
+          <a href="/purpose" class="card-cta">Get your blueprint →</a>
+        </div>
+      </div>
+
+      <div class="stop" data-planet="venus">
+        <div class="planet-anchor" aria-hidden="true"></div>
+        <div class="report-card rv">
+          <span class="card-eyebrow">Celestial Blueprint</span>
+          <div class="card-title">
+            <span class="t1">The Love</span>
+            <span class="t2">Blueprint</span>
+          </div>
+          <p class="card-desc">How you love, what you need, what you keep attracting, and what your chart says about the relationship patterns that have defined your life.</p>
+          <span class="card-price">€27</span>
+          <a href="/love" class="card-cta">Get your blueprint →</a>
+        </div>
+      </div>
+
+      <div class="stop" data-planet="pluto">
+        <div class="planet-anchor" aria-hidden="true"></div>
+        <div class="report-card rv">
+          <span class="card-eyebrow">Celestial Blueprint</span>
+          <div class="card-title">
+            <span class="t1">The Shadow</span>
+            <span class="t2">Blueprint</span>
+          </div>
+          <p class="card-desc">Your original wound, the patterns you keep repeating, and the power buried underneath them. The parts of you that stay in the dark, read from your chart, without shame.</p>
+          <span class="card-price">€27</span>
+          <a href="/shadow" class="card-cta">Get your blueprint →</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="recode-section" id="recode">
+  <div class="wrap">
+    <div class="cb-intro scrim rv">
+      <p class="cb-heading">✦ Identity Recode ✦</p>
+      <p class="cb-desc">Find out exactly which belief is making you choose small, and what your future self would do instead.</p>
+    </div>
+    <div class="report-card rv">
+      <span class="card-eyebrow">Shadow Work Tool</span>
+      <div class="card-title">
+        <span class="t1">Identity</span>
+        <span class="t2">Recode</span>
+      </div>
+      <p class="card-desc">In under 10 minutes, it names the specific belief running your current decision, shows you where it came from, and tells you exactly what to do differently. No years of therapy. No excavating your whole past.</p>
+      <span class="card-price">€37</span>
+      <a href="/identity-recode" class="card-cta">Learn more →</a>
+    </div>
+  </div>
+</section>
+
+<footer>✦ Lunabylena.com ✦</footer>
+
+</div>
+
+<script>
+/* ─────────────────────────────────────────────────────────────
+   A TOUR OF THE BLUEPRINTS
+   One fixed sky. Scroll flies the camera forward through a
+   perspective starfield; Jupiter, Venus and Pluto drift past
+   beside the blueprint each one belongs to.
+   ───────────────────────────────────────────────────────────── */
+(function () {
+  var cvs = document.getElementById('space');
+  if (!cvs || !cvs.getContext) return;
+  var ctx = cvs.getContext('2d');
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var hudLabel = document.getElementById('hudLabel');
+  var hudVal = document.getElementById('hudVal');
+  var hudBar = document.getElementById('hudBar');
+  var recode = document.getElementById('recode');
+
+  var seed = 17;
+  function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+
+  var W = 0, H = 0, DPR = 1, FOV = 600, mobile = false;
+  var STAR_DEPTH = 2400, STAR_SPREAD = 1400, NEB_DEPTH = 5200, TRAVEL = 11000;
+  var stars = [], nebulae = [];
+
+  var STAR_COLS = [
+    [255, 255, 255], [255, 255, 255], [255, 255, 255], [255, 244, 236],
+    [255, 226, 214], [214, 226, 255], [226, 206, 255], [255, 236, 210]
+  ];
+  function buildStars() {
+    stars = [];
+    var n = mobile ? 650 : 1400;
+    for (var i = 0; i < n; i++) {
+      var c = STAR_COLS[Math.floor(rnd() * STAR_COLS.length)];
+      stars.push({
+        x: (rnd() * 2 - 1) * STAR_SPREAD, y: (rnd() * 2 - 1) * STAR_SPREAD, z: rnd() * STAR_DEPTH,
+        r: 0.45 + Math.pow(rnd(), 3) * 1.6, b: 0.45 + rnd() * 0.55, tw: rnd() * Math.PI * 2,
+        col: 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'
+      });
+    }
+  }
+
+  function nebulaBlobs(seedN) {
+    var old = seed; seed = seedN; var out = [];
+    for (var i = 0; i < 6; i++) out.push({ dx: (rnd() - 0.5) * 0.6, dy: (rnd() - 0.5) * 0.5, r: 0.18 + rnd() * 0.3, a: 0.10 + rnd() * 0.14 });
+    seed = old; return out;
+  }
+  function buildNebulae() {
+    var palette = ['170,70,110', '92,62,170', '180,100,60', '60,80,160', '150,64,140', '40,90,140', '170,90,70', '110,70,160'];
+    nebulae = [];
+    for (var i = 0; i < palette.length; i++) {
+      var side = i % 2 ? 1 : -1;
+      nebulae.push({
+        rgb: palette[i], blobs: nebulaBlobs(211 + i * 37),
+        x: side * (250 + rnd() * 700), y: (rnd() * 2 - 1) * 520,
+        z: (i / palette.length) * NEB_DEPTH + rnd() * 300,
+        size: 1500 + rnd() * 1600, a: 0.22 + rnd() * 0.2
+      });
+    }
+  }
+
+  /* ── planets: procedural surfaces lit per pixel as real spheres ── */
+  function hash3(x, y, z) {
+    var h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(z | 0, 1440662683);
+    h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
+    return (h >>> 0) / 4294967295;
+  }
+  function vnoise(x, y, z) {
+    var xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+    var xf = x - xi, yf = y - yi, zf = z - zi;
+    var u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf);
+    var a = hash3(xi, yi, zi), b = hash3(xi + 1, yi, zi), c = hash3(xi, yi + 1, zi), d = hash3(xi + 1, yi + 1, zi);
+    var e = hash3(xi, yi, zi + 1), f = hash3(xi + 1, yi, zi + 1), g = hash3(xi, yi + 1, zi + 1), h = hash3(xi + 1, yi + 1, zi + 1);
+    var x1 = a + (b - a) * u, x2 = c + (d - c) * u, x3 = e + (f - e) * u, x4 = g + (h - g) * u;
+    var y1 = x1 + (x2 - x1) * v, y2 = x3 + (x4 - x3) * v;
+    return y1 + (y2 - y1) * w;
+  }
+  function fbm(x, y, z, oct) {
+    var sum = 0, amp = 0.5, fr = 1, norm = 0;
+    for (var i = 0; i < oct; i++) { sum += amp * vnoise(x * fr, y * fr, z * fr); norm += amp; amp *= 0.5; fr *= 2.03; }
+    return sum / norm;
+  }
+  function sstep(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+  function mix3(c1, c2, t) { return [c1[0] + (c2[0] - c1[0]) * t, c1[1] + (c2[1] - c1[1]) * t, c1[2] + (c2[2] - c1[2]) * t]; }
+
+  // sunlight from the upper left, slightly in front (screen coordinates: y points down)
+  var LIGHT = (function () { var x = -0.55, y = -0.38, z = 0.74, l = Math.sqrt(x * x + y * y + z * z); return [x / l, y / l, z / l]; })();
+
+  // renders a lit sphere into a canvas in small slices so the page never stalls
+  function renderBody(S, albedo, done) {
+    var c = document.createElement('canvas'); c.width = c.height = S;
+    var g = c.getContext('2d'), img = g.createImageData(S, S), d = img.data, R = S / 2, row = 0;
+    function slice() {
+      var end = Math.min(S, row + 20);
+      for (; row < end; row++) {
+        var ny = (row + 0.5 - R) / R;
+        for (var col = 0; col < S; col++) {
+          var nx = (col + 0.5 - R) / R, rr = nx * nx + ny * ny;
+          if (rr > 1) continue;
+          var nz = Math.sqrt(1 - rr);
+          var al = albedo(nx, -ny, nz);
+          var dot = nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2];
+          var lit = Math.pow(Math.max(0, (dot + 0.07) / 1.07), 0.9);
+          var k = (0.025 + 0.975 * lit) * (0.6 + 0.4 * Math.pow(nz, 0.4));
+          var edge = Math.min(1, (1 - Math.sqrt(rr)) * R * 1.5);
+          var i = (row * S + col) * 4;
+          d[i] = Math.min(255, al[0] * k); d[i + 1] = Math.min(255, al[1] * k); d[i + 2] = Math.min(255, al[2] * k); d[i + 3] = 255 * edge;
+        }
+      }
+      if (row < S) setTimeout(slice, 0); else { g.putImageData(img, 0, 0); done(c); }
+    }
+    slice();
+  }
+
+  // band colours from the south pole (-1) to the north pole (+1), blended smoothly between stops
+  var JBANDS = [
+    [-1.00, [138, 120, 106]], [-0.80, [172, 146, 118]], [-0.63, [206, 184, 154]], [-0.50, [178, 132, 96]],
+    [-0.37, [234, 218, 192]], [-0.23, [168, 102, 66]], [-0.09, [238, 226, 202]], [0.03, [230, 208, 172]],
+    [0.16, [158, 96, 62]], [0.30, [232, 214, 184]], [0.44, [186, 142, 106]], [0.60, [214, 194, 164]],
+    [0.80, [172, 150, 126]], [1.00, [140, 122, 108]]
+  ];
+  function bandColour(L) {
+    if (L <= JBANDS[0][0]) return JBANDS[0][1];
+    for (var i = 1; i < JBANDS.length; i++) {
+      if (L <= JBANDS[i][0]) {
+        var t = (L - JBANDS[i - 1][0]) / (JBANDS[i][0] - JBANDS[i - 1][0]);
+        return mix3(JBANDS[i - 1][1], JBANDS[i][1], t * t * (3 - 2 * t));
+      }
+    }
+    return JBANDS[JBANDS.length - 1][1];
+  }
+  function jupiterAlbedo(x, y, z) {
+    var lon = Math.atan2(x, z);
+    var t1 = fbm(x * 2.2 + 5, y * 2.2, z * 2.2, 4);
+    var t2 = fbm(x * 6 + 1, y * 6 + 3, z * 6, 4);
+    // bands bend and ripple where the winds shear
+    var L = y + (t1 - 0.5) * 0.09 + Math.sin(lon * 3.2 + y * 22) * 0.012 + (t2 - 0.5) * 0.035;
+    var col = bandColour(L);
+    // long thin streaks along the bands
+    var st = fbm(x * 3.5 + 9, y * 46, z * 3.5, 3);
+    // the Great Red Spot with its pale collar
+    var dl = (lon - 0.38) / 0.27, dt = (y + 0.355) / 0.085;
+    var dd = Math.sqrt(dl * dl + dt * dt) + (t2 - 0.5) * 0.18;
+    var collar = sstep(0.85, 1.05, dd) * (1 - sstep(1.05, 1.5, dd));
+    col = mix3(col, [240, 226, 204], collar * 0.55);
+    var spot = 1 - sstep(0.55, 1.0, dd);
+    col = mix3(col, mix3([206, 112, 74], [188, 92, 60], sstep(0.2, 0.6, t1)), spot * 0.9);
+    // a few small white ovals in the south
+    for (var o = 0; o < 3; o++) {
+      var ol = (lon - (-0.7 + o * 0.55)) / 0.07, ot = (y + 0.56) / 0.035;
+      var ov = 1 - sstep(0.5, 1.1, Math.sqrt(ol * ol + ot * ot));
+      col = mix3(col, [246, 240, 228], ov * 0.75);
+    }
+    var fine = 0.9 + 0.2 * st;
+    return [col[0] * fine, col[1] * fine, col[2] * fine];
+  }
+  // Venus: a world wrapped in pale sulphur-cream cloud, with soft sweeping chevrons
+  function venusAlbedo(x, y, z) {
+    var lon = Math.atan2(x, z);
+    var w = fbm(x * 1.8 + 4, y * 1.8, z * 1.8, 4);
+    var L = y + (w - 0.5) * 0.3 + Math.sin(lon * 1.6) * 0.08 * (1 - Math.abs(y));
+    var b = fbm(x * 2.4 + 1, L * 8, z * 2.4, 4);
+    var col = mix3([238, 190, 150], [255, 242, 216], sstep(0.28, 0.76, b));
+    col = mix3(col, [250, 196, 182], sstep(0.5, 0.95, Math.abs(y)) * 0.45);
+    var fine = 0.95 + 0.1 * fbm(x * 9, y * 9, z * 9, 2);
+    return [col[0] * fine, col[1] * fine, col[2] * fine];
+  }
+  // Pluto: tan nitrogen ice, the dark red Cthulhu region, the pale heart (Tombaugh Regio)
+  function plutoAlbedo(x, y, z) {
+    var lat = Math.asin(Math.max(-1, Math.min(1, y))), lon = Math.atan2(x, z);
+    var n1 = fbm(x * 2.6 + 11, y * 2.6, z * 2.6, 5);
+    var n2 = fbm(x * 9 + 2, y * 9 + 5, z * 9, 4);
+    var n3 = fbm(x * 1.5 + 3, y * 1.5 + 7, z * 1.5 + 1, 3);
+    var col = mix3([142, 112, 90], [212, 186, 156], sstep(0.28, 0.78, n1));
+    col = mix3(col, [222, 208, 192], sstep(0.5, 0.95, y * 0.85 + (n3 - 0.5) * 0.6));
+    var dl = (lon + 0.95) / 0.78, dt = (lat + 0.1) / 0.3;
+    var cth = 1 - sstep(0.5, 1.1, Math.sqrt(dl * dl + dt * dt) + (n1 - 0.5) * 0.8);
+    col = mix3(col, [82, 40, 30], cth * 0.9);
+    var kl = (lon - 1.15) / 0.32, kt = (lat + 0.18) / 0.2;
+    var kr = 1 - sstep(0.45, 1.15, Math.sqrt(kl * kl + kt * kt) + (n2 - 0.5) * 0.7);
+    col = mix3(col, [100, 56, 42], kr * 0.65);
+    var hl = (lon - 0.03) / 0.34, ht = (lat - 0.28) / 0.44;
+    var sp = 1 - sstep(0.55, 1.12, Math.sqrt(hl * hl + ht * ht) + (n3 - 0.5) * 0.45);
+    var el2 = (lon - 0.5) / 0.33, et = (lat - 0.42) / 0.28;
+    var east = 1 - sstep(0.45, 1.15, Math.sqrt(el2 * el2 + et * et) + (n1 - 0.5) * 0.7);
+    var heart = Math.max(sp * 0.92, east * 0.7);
+    col = mix3(col, mix3([226, 216, 204], [244, 238, 230], sstep(0.35, 0.7, n2)), heart);
+    var fine = 0.9 + 0.2 * n2;
+    return [col[0] * fine, col[1] * fine, col[2] * fine];
+  }
+
+
+  var PLANETS = {
+    jupiter: { name: 'Jupiter', albedo: jupiterAlbedo, glow: '255,186,128', haze: '255,222,184', squash: 0.935, size: 1.0 },
+    venus:   { name: 'Venus',   albedo: venusAlbedo,   glow: '255,160,186', haze: '255,226,210', squash: 1,     size: 0.86 },
+    pluto:   { name: 'Pluto',   albedo: plutoAlbedo,   glow: '140,160,255', haze: '150,185,255', squash: 1,     size: 0.74 }
+  };
+  var stops = Array.prototype.map.call(document.querySelectorAll('.stop'), function (el) {
+    return { el: el, anchor: el.querySelector('.planet-anchor'), planet: PLANETS[el.getAttribute('data-planet')] };
+  });
+
+  // render the three surfaces one after another, in the background
+  setTimeout(function () {
+    var S = window.innerWidth >= 760 ? 480 : 360, i = 0;
+    (function next() {
+      if (i >= stops.length) return;
+      var pl = stops[i].planet;
+      renderBody(S, pl.albedo, function (c) { pl.tex = c; i++; next(); });
+    })();
+  }, 60);
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 1.75);
+    W = cvs.clientWidth || window.innerWidth;
+    H = cvs.clientHeight || window.innerHeight;
+    cvs.width = Math.round(W * DPR); cvs.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    var wasMobile = mobile;
+    mobile = W < 760;
+    FOV = Math.max(W, H) * 0.62;
+    if (!stars.length || wasMobile !== mobile) buildStars();
+  }
+
+  function targetProgress() {
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    return Math.min(1, Math.max(0, window.scrollY / Math.max(1, max)));
+  }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  var p = 0, pPrev = 0, vel = 0, drift = 0, t0 = performance.now(), last = t0;
+  var mx = 0, my = 0, cx = 0, cy = 0, hudKey = '';
+
+  window.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') return;
+    mx = (e.clientX / W - 0.5); my = (e.clientY / H - 0.5);
+  }, { passive: true });
+
+  function drawPlanet(pl, px, py, r, close) {
+    // coloured light the planet throws into the sky around it
+    var glowR = r * 2.8;
+    var g = ctx.createRadialGradient(px, py, r * 0.7, px, py, glowR);
+    g.addColorStop(0, 'rgba(' + pl.glow + ',' + (0.10 + close * 0.16).toFixed(3) + ')');
+    g.addColorStop(0.4, 'rgba(' + pl.glow + ',' + (0.03 + close * 0.05).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(' + pl.glow + ',0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, glowR, 0, 6.2832); ctx.fill();
+    if (!pl.tex) return;
+    ctx.save();
+    ctx.translate(px, py);
+    if (pl.squash !== 1) { ctx.rotate(-0.05); ctx.scale(1, pl.squash); }
+    ctx.drawImage(pl.tex, -r, -r, r * 2, r * 2);
+    var hz = ctx.createRadialGradient(0, 0, r * 0.97, 0, 0, r * 1.07);
+    hz.addColorStop(0, 'rgba(' + pl.haze + ',0)');
+    hz.addColorStop(0.35, 'rgba(' + pl.haze + ',0.22)');
+    hz.addColorStop(1, 'rgba(' + pl.haze + ',0)');
+    ctx.fillStyle = hz; ctx.beginPath(); ctx.arc(0, 0, r * 1.07, 0, 6.2832); ctx.fill();
+    ctx.restore();
+  }
+
+  function setHud(label, val) {
+    var key = label + '|' + val;
+    if (key === hudKey) return;
+    hudKey = key; hudLabel.textContent = label; hudVal.textContent = val;
+  }
+
+  function frame(now) {
+    var dt = Math.min(0.05, (now - last) / 1000); last = now;
+    var tp = targetProgress();
+    p += (tp - p) * (reduce ? 1 : Math.min(1, dt * 5.5));
+    vel = lerp(vel, (p - pPrev) / Math.max(dt, 0.001), 0.25);
+    pPrev = p;
+    if (!reduce) drift += dt * 26;
+    cx += (mx * 60 - cx) * Math.min(1, dt * 2.5);
+    cy += (my * 40 - cy) * Math.min(1, dt * 2.5);
+
+    var camZ = p * TRAVEL + drift;
+    var ox = W * 0.5, oy = H * 0.5;
+    var tsec = (now - t0) / 1000;
+
+    /* where each planet sits right now */
+    var placed = [], nearest = null, nearestT = 9, nextUp = null;
+    for (var s = 0; s < stops.length; s++) {
+      var st = stops[s], rc = st.anchor.getBoundingClientRect();
+      var ay = rc.top + rc.height / 2, ax = rc.left + rc.width / 2;
+      var t = (ay - H / 2) / H;
+      if (Math.abs(t) < Math.abs(nearestT)) { nearestT = t; nearest = st; }
+      if (t > 0.45 && !nextUp) nextUp = st;
+      if (Math.abs(t) > 1.4) continue;
+      var close = Math.exp(-t * t * 2.6);
+      var base = (mobile ? Math.min(W * 0.33, rc.height * 0.46) : Math.min(rc.width * 0.42, rc.height * 0.46)) * st.planet.size;
+      var r = base * (0.62 + 0.38 * close);
+      var side = (s % 2 ? 1 : -1);
+      var py = H / 2 + t * H * (mobile ? 0.9 : 0.72) - cy * 0.25;
+      var px = ax + (mobile ? 0 : side * t * base * 0.35) - cx * 0.25;
+      if (!reduce) py += Math.sin(tsec * 0.5 + s * 2) * 3;
+      placed.push({ pl: st.planet, x: px, y: py, r: r, close: close });
+    }
+
+    /* sky */
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#07050D'; ctx.fillRect(0, 0, W, H);
+
+    ctx.globalCompositeOperation = 'lighter';
+    var nebCam = camZ * 0.55;
+    for (var n = 0; n < nebulae.length; n++) {
+      var nb = nebulae[n];
+      var rz = ((nb.z - nebCam) % NEB_DEPTH + NEB_DEPTH) % NEB_DEPTH + 60;
+      var sc = FOV / rz, size = nb.size * sc;
+      if (size > Math.max(W, H) * 4) continue;
+      var a = nb.a * Math.min(1, (NEB_DEPTH - rz) / (NEB_DEPTH * 0.35)) * Math.min(1, (rz - 60) / 420);
+      if (a <= 0.01) continue;
+      var nx = ox + (nb.x - cx * 2) * sc, ny = oy + (nb.y - cy * 2) * sc;
+      for (var b = 0; b < nb.blobs.length; b++) {
+        var bl = nb.blobs[b];
+        var bx = nx + bl.dx * size, by = ny + bl.dy * size, br = bl.r * size;
+        if (bx + br < 0 || bx - br > W || by + br < 0 || by - br > H) continue;
+        var gr = ctx.createRadialGradient(bx, by, 0, bx, by, br);
+        gr.addColorStop(0, 'rgba(' + nb.rgb + ',' + (bl.a * a).toFixed(3) + ')');
+        gr.addColorStop(0.55, 'rgba(' + nb.rgb + ',' + (bl.a * a * 0.35).toFixed(3) + ')');
+        gr.addColorStop(1, 'rgba(' + nb.rgb + ',0)');
+        ctx.fillStyle = gr;
+        ctx.fillRect(Math.max(0, bx - br), Math.max(0, by - br), Math.min(W, bx + br) - Math.max(0, bx - br), Math.min(H, by + br) - Math.max(0, by - br));
+      }
+    }
+
+    var streak = reduce ? 0 : Math.min(900, Math.abs(vel) * TRAVEL * 0.045);
+    for (var i = 0; i < stars.length; i++) {
+      var sr = stars[i];
+      var z = ((sr.z - camZ) % STAR_DEPTH + STAR_DEPTH) % STAR_DEPTH;
+      if (z < 4) continue;
+      var k = FOV / z;
+      var sx = ox + (sr.x - cx * (1 + 300 / z)) * k, sy = oy + (sr.y - cy * (1 + 300 / z)) * k;
+      if (sx < -40 || sx > W + 40 || sy < -40 || sy > H + 40) continue;
+      var near = 1 - z / STAR_DEPTH;
+      var tw = reduce ? 1 : 0.8 + 0.2 * Math.sin(tsec * 1.6 + sr.tw);
+      var rad = sr.r * (0.6 + near * near * 2.4);
+      ctx.globalAlpha = Math.min(1, near * 1.7) * sr.b * tw;
+      if (streak > 4) {
+        var k2 = FOV / (z + streak * near);
+        ctx.strokeStyle = sr.col; ctx.lineWidth = Math.max(0.6, rad);
+        ctx.beginPath(); ctx.moveTo(ox + (sr.x - cx) * k2, oy + (sr.y - cy) * k2); ctx.lineTo(sx, sy); ctx.stroke();
+      } else {
+        ctx.fillStyle = sr.col;
+        if (rad < 1.1) ctx.fillRect(sx - rad, sy - rad, rad * 2, rad * 2);
+        else { ctx.beginPath(); ctx.arc(sx, sy, rad, 0, 6.2832); ctx.fill(); }
+      }
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+
+    for (var q = 0; q < placed.length; q++) drawPlanet(placed[q].pl, placed[q].x, placed[q].y, placed[q].r, placed[q].close);
+
+    /* waypoint gauge */
+    var recodeTop = recode.getBoundingClientRect().top;
+    if (recodeTop < H * 0.55) setHud('Now entering', 'Deep space');
+    else if (nearest && Math.abs(nearestT) < 0.45) setHud('Now passing', nearest.planet.name);
+    else if (nextUp) setHud('Next stop', nextUp.planet.name);
+    else setHud('Next stop', 'Deep space');
+    hudBar.style.width = (p * 100).toFixed(2) + '%';
+
+    requestAnimationFrame(frame);
+  }
+
+  buildNebulae();
+  resize();
+  window.addEventListener('resize', resize);
+  requestAnimationFrame(function (t) { last = t; frame(t); });
+
+  /* reveal blocks as they enter */
+  var pending = Array.prototype.slice.call(document.querySelectorAll('.rv'));
+  if (reduce) { pending.forEach(function (el) { el.classList.add('in'); }); pending = []; }
+  function revealCheck() {
+    if (!pending.length) return;
+    var lim = (window.innerHeight || H) * 0.94;
+    pending = pending.filter(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < lim && r.bottom > -40) { el.classList.add('in'); return false; }
+      return true;
+    });
+  }
+  revealCheck();
+  window.addEventListener('scroll', revealCheck, { passive: true });
+  window.addEventListener('resize', revealCheck);
+  setTimeout(revealCheck, 300);
+})();
+</script>
+</body>
+</html>

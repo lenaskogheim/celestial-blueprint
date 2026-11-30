@@ -1230,6 +1230,11 @@ def index():
     return render_template("home.html")
 
 
+@app.route("/home-new")
+def home_new():
+    return render_template("home_new.html")
+
+
 @app.route("/purpose")
 def purpose():
     return render_template("index.html",
