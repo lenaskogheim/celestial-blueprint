@@ -1232,7 +1232,12 @@ def index():
 
 @app.route("/home-new")
 def home_new():
-    return render_template("home_new.html")
+    return redirect("/", code=301)
+
+
+@app.route("/home-old")
+def home_old():
+    return render_template("home_old.html")
 
 
 @app.route("/purpose")
