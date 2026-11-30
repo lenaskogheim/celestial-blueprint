@@ -1360,6 +1360,14 @@ def create_checkout_session():
         return jsonify({"error": str(e)}), 500
 
 
+@app.route("/purpose-new")
+def purpose_new():
+    return render_template("purpose_new.html",
+        auto_generate=False,
+        chart_data="null",
+        meta_data="null")
+
+
 @app.route("/purpose/payment-success")
 def payment_success():
     """After Stripe payment, verify session then render the page.
