@@ -2039,7 +2039,12 @@ def love():
 
 @app.route("/love-new")
 def love_new():
-    return render_template("love_new.html",
+    return redirect("/love")
+
+
+@app.route("/love-old")
+def love_old():
+    return render_template("love_old.html",
         auto_generate=False,
         chart_data="null",
         meta_data="null")
