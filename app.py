@@ -2651,6 +2651,14 @@ def shadow():
         meta_data="null")
 
 
+@app.route("/shadow-new")
+def shadow_new():
+    return render_template("shadow_new.html",
+        auto_generate=False,
+        chart_data="null",
+        meta_data="null")
+
+
 @app.route("/shadow/generate", methods=["POST"])
 def shadow_generate():
     data = request.json
