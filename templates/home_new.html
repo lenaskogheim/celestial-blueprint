@@ -64,24 +64,21 @@ header { position:absolute; top:0; left:0; right:0; z-index:2; padding:2.4rem 2r
 .hero {
   min-height:100vh; min-height:100svh;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
-  padding:9rem 2rem 6rem; text-align:center;
+  padding:8rem 2rem 4rem; text-align:center;
 }
-.hero-inner { max-width:900px; }
+.hero-inner { max-width:1240px; }
 .hero-headline {
   font-family:var(--display); font-weight:400;
-  font-size:clamp(2.6rem, 6.4vw, 5.4rem);
-  line-height:.98; letter-spacing:.02em; text-transform:uppercase;
-  margin-bottom:1.6rem; text-wrap:balance;
+  font-size:clamp(2.6rem, min(8.6vw, 14.5vh), 9.5rem);
+  line-height:.95; letter-spacing:.02em; text-transform:uppercase;
+  margin-bottom:2rem; text-wrap:balance;
 }
 .hero-headline .h1 { color:var(--rose); }
 .hero-headline .h2 { color:var(--terra-bright); }
 .hero-body {
-  font-size:clamp(1.02rem, 1.7vw, 1.25rem); font-style:italic;
-  color:var(--ink-soft); line-height:1.75; max-width:760px; margin:0 auto;
+  font-size:clamp(1.02rem, min(1.75vw, 3.1vh), 1.7rem); font-style:italic;
+  color:var(--ink-soft); line-height:1.7; max-width:1000px; margin:0 auto;
 }
-.scroll-cue { margin-top:3.2rem; display:inline-block; width:1px; height:56px; background:linear-gradient(var(--line-strong), rgba(255,227,236,0)); position:relative; overflow:hidden; }
-.scroll-cue::after { content:''; position:absolute; left:0; top:-40%; width:1px; height:40%; background:var(--rose); animation:cue 2.2s ease-in-out infinite; }
-@keyframes cue { 0% { top:-40%; } 100% { top:110%; } }
 
 /* ── SECTIONS ── */
 .cb-section { padding:6rem 0 4rem; }
@@ -148,7 +145,6 @@ footer {
 @media (prefers-reduced-motion:reduce) {
   html { scroll-behavior:auto; }
   .js .rv { opacity:1; transform:none; transition:none; }
-  .scroll-cue::after { animation:none; }
   .card-cta { transition:none; }
 }
 </style>
@@ -168,9 +164,8 @@ footer {
       <span class="h1">You already are who you&rsquo;re</span><br>
       <span class="h2">trying to become.</span>
     </h1>
-    <p class="hero-body">Luna by Lena helps you remember that through astrology, identity work,<br>and the science of how we actually create our reality.</p>
+    <p class="hero-body">Luna by Lena helps you remember that through astrology, identity work,<br> and the science of how we actually create our reality.</p>
   </div>
-  <span class="scroll-cue" aria-hidden="true"></span>
 </section>
 
 <section class="cb-section">
