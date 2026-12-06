@@ -334,6 +334,51 @@ input::placeholder { color:var(--ink-muted); font-style:italic; }
 .btn-restart { background:transparent; color:var(--ink); border:1px solid var(--line-strong); }
 .btn-restart:hover { background:var(--ink); color:var(--space); }
 
+/* ── NEW COPY LAYOUT (hero visual, example, fit lists) ── */
+.hero-grid { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr); gap:3.5rem; align-items:center; }
+.hero-grid .hero-inner { max-width:700px; }
+.hero-title { font-family:var(--serif); font-weight:700; font-size:clamp(2.1rem,4.3vw,3.5rem); line-height:1.12; letter-spacing:-.01em; color:var(--ink); margin-bottom:1.5rem; text-wrap:balance; }
+.hero-title .italic { font-style:italic; color:var(--rose); display:block; margin-top:.5rem; font-size:.78em; line-height:1.2; }
+.hero-visual { display:flex; justify-content:center; }
+.device { width:100%; max-width:400px; padding:12px; border-radius:30px; background:linear-gradient(160deg,#1d1526,#0b0811); border:1px solid var(--line-strong); box-shadow:0 40px 90px rgba(0,0,0,0.55), 0 0 80px rgba(227,92,134,0.18); transform:rotate(3deg); }
+.device img { display:block; width:100%; height:auto; border-radius:19px; }
+.sec-cta { margin-top:2.2rem; }
+.example-head { max-width:760px; margin:0 auto 2.4rem; text-align:center; }
+.example-card { max-width:820px; margin:0 auto; padding:2.6rem 2.8rem 2.2rem; }
+.example-sig { font-style:italic; font-size:clamp(1.1rem,2vw,1.3rem); line-height:1.85; color:var(--ink); margin-bottom:1.8rem; }
+.example-teaser { padding:1.5rem 1.7rem; border:1px solid var(--line-strong); border-radius:14px; background:rgba(255,255,255,0.03); }
+.example-teaser-title { font-family:var(--display); font-size:1.15rem; letter-spacing:.04em; text-transform:uppercase; color:var(--rose); margin-bottom:.7rem; }
+.example-teaser p { font-size:1.06rem; line-height:1.8; color:var(--ink-soft); }
+.example-caption { margin-top:1.4rem; text-align:right; font-family:var(--display); font-size:.72rem; letter-spacing:.24em; text-transform:uppercase; color:var(--lilac); }
+.fan { display:flex; justify-content:center; align-items:flex-start; margin:3.6rem auto 0; max-width:900px; padding:1rem 0 2rem; }
+.fan img { width:31%; height:auto; border-radius:8px; box-shadow:0 30px 70px rgba(0,0,0,0.55); border:1px solid rgba(255,255,255,0.12); }
+.fan img:nth-child(1) { transform:rotate(-7deg) translateY(22px); margin-right:-4%; }
+.fan img:nth-child(2) { position:relative; z-index:2; }
+.fan img:nth-child(3) { transform:rotate(7deg) translateY(22px); margin-left:-4%; }
+.example-note { max-width:640px; margin:1.6rem auto 0; text-align:center; font-style:italic; font-size:1.06rem; line-height:1.75; color:var(--ink-soft); }
+.inside-foot { max-width:680px; margin:2.6rem auto 0; text-align:center; font-style:italic; font-size:1rem; line-height:1.75; color:var(--ink-soft); }
+.fit-grid { display:grid; grid-template-columns:1fr 1fr; gap:2.4rem; max-width:1100px; margin:0 auto; align-items:start; }
+.fit-grid .h2 { font-size:clamp(1.7rem,3.4vw,2.4rem); }
+.foryou-item strong { color:var(--ink); font-weight:700; }
+.lena-quote { margin-bottom:1.1rem; }
+.lena-quote + .lena-sig { margin-top:1.4rem; }
+.value-heading { font-family:var(--display); font-weight:400; font-size:clamp(1.5rem,3.4vw,2.1rem); letter-spacing:.04em; text-transform:uppercase; color:var(--pink-soft); margin-bottom:.9rem; }
+.value-small { margin-top:1.5rem; font-size:.84rem; font-style:italic; line-height:1.7; color:var(--ink-muted); }
+.faq-cta { margin-top:2.6rem; text-align:center; }
+@media (max-width:900px) {
+  .hero-grid { grid-template-columns:1fr; gap:2.6rem; }
+  .device { max-width:260px; transform:rotate(2deg); }
+  .fit-grid { grid-template-columns:1fr; gap:1rem; }
+}
+@media (max-width:760px) {
+  .hero-title { font-size:clamp(1.9rem,8.4vw,2.4rem); }
+  .btn { white-space:normal; }
+  .example-card { padding:1.8rem 1.4rem 1.6rem; }
+  .example-teaser { padding:1.2rem 1.2rem; }
+  .fan { justify-content:flex-start; overflow-x:auto; scroll-snap-type:x mandatory; gap:1rem; margin:2.4rem -1.15rem 0; padding:.5rem 1.15rem 1.4rem; -webkit-overflow-scrolling:touch; }
+  .fan img, .fan img:nth-child(1), .fan img:nth-child(3) { flex:0 0 74%; width:74%; transform:none; margin:0; scroll-snap-align:center; }
+}
+
 /* ── RESPONSIVE ── */
 @media (max-width:900px) {
   .lena-grid { grid-template-columns:1fr; gap:2.2rem; text-align:center; padding:2.4rem 1.6rem; }
@@ -383,205 +428,177 @@ input::placeholder { color:var(--ink-muted); font-style:italic; }
 <!-- LANDING PAGE -->
 <div id="landingPage" class="page">
 
-  <!-- 1. ABOVE THE FOLD -->
+  <!-- 1. HERO -->
   <section class="hero">
-    <div class="wrap">
+    <div class="wrap hero-grid">
       <div class="hero-inner scrim">
         <div class="hero-stars-row">
           <svg viewBox="0 0 24 24"><path d="M12 0L14 9L24 12L14 15L12 24L10 15L0 12L10 9Z" fill="#E35C86"/></svg>
           <svg class="lg" viewBox="0 0 24 24"><path d="M12 0L14 9L24 12L14 15L12 24L10 15L0 12L10 9Z" fill="#E77850"/></svg>
           <svg viewBox="0 0 24 24"><path d="M12 0L14 9L24 12L14 15L12 24L10 15L0 12L10 9Z" fill="#C9A6DD"/></svg>
         </div>
-        <p class="hero-series">A Celestial Blueprint Report</p>
-        <h1 class="hero-brand">
-          <span class="l1">The Love</span>
-          <span class="l2">Blueprint</span>
-        </h1>
-        <p class="hero-headline">See exactly which part of your chart keeps attracting the same relationship, before you spend another year wondering what's wrong with you.</p>
-        <p class="hero-tagline">The Love Blueprint reads your actual birth chart, not generic relationship advice, and names the specific pattern running your love life, what it's protecting, and what to do instead.</p>
-        <div class="hero-without">Without another relationship podcast. Without forcing yourself to "just communicate better." Without wondering if you're the problem, when really you just never had the actual map.</div>
-        <div><a href="#getYours" class="btn hero-cta">Discover Your Blueprint</a></div>
-        <p class="hero-microproof">Free preview on screen · Full PDF report · €27</p>
+        <p class="hero-series">The Love Blueprint</p>
+        <h1 class="hero-title">What your birth chart says about the person you're meant to be with, <span class="italic">and the pattern that's kept you from them so far.</span></h1>
+        <p class="hero-tagline">A personal report written from your exact birth chart. It reads your Venus, Moon, Mars, 7th house and nodes to name the pattern running your love life, what it has been protecting, and what to look for instead.</p>
+        <div><a href="#getYours" class="btn hero-cta">See My Free Love Signature</a></div>
+        <p class="hero-microproof">Free preview on screen in about 2 minutes · Full PDF report €27</p>
       </div>
-    </div>
-  </section>
-
-  <!-- 2. THE TRANSFORMATION PT. 1 -->
-  <section class="sec transform-section">
-    <div class="wrap">
-      <div class="transform-inner">
-        <p class="transform-lead scrim rv">I built The Love Blueprint after noticing the same pattern show up in my own relationships long enough to stop calling it a coincidence.</p>
-        <div class="transform-grid">
-          <div class="transform-card before rv">
-            <span class="transform-label">Before</span>
-            <p>I'd done the work on paper, read the books, said the right things, and still found myself choosing the same dynamic in a different outfit.</p>
-          </div>
-          <div class="transform-arrow rv d1">&rarr;</div>
-          <div class="transform-card after rv d2">
-            <span class="transform-label">After</span>
-            <p>It wasn't until I read my own chart properly, my Venus, my Moon, my 7th house, that I could actually see what was running the pattern instead of just what the pattern looked like from the outside.</p>
-          </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="device">
+          <img src="/static/love/sample-cover.jpg" alt="" width="900" height="1273">
         </div>
-        <p class="transform-closer scrim rv">That's the shift I built this report to hand you.</p>
       </div>
     </div>
   </section>
 
-  <!-- 3. REASON WHY -->
-  <section class="sec">
-    <div class="wrap">
-      <div class="editorial trail scrim">
-        <h2 class="h2 rv">The thing you keep telling yourself instead of looking at <span class="italic">the actual pattern</span></h2>
-        <p class="body-l rv d1">You've probably told yourself you just need to raise your standards. Or communicate better. Or heal before you're ready for a real relationship. None of that is wrong to try, but none of it was ever going to work, because it's generic advice aimed at everyone, and your pattern isn't generic, it's specific to your exact chart. You're not choosing the wrong person because you haven't tried hard enough. You've just never seen the actual mechanism running the choice.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. THE TRANSFORMATION PT. 2 -->
-  <section class="sec transform-section">
-    <div class="wrap">
-      <div class="transform-inner">
-        <div class="transform-grid">
-          <div class="transform-card before rv">
-            <span class="transform-label">Before</span>
-            <p>Before I read my own chart properly, every relationship that ended the same way felt like proof that something was wrong with me. I'd do the healing work, feel ready, and still end up back in the same dynamic wearing a different face.</p>
-          </div>
-          <div class="transform-arrow rv d1">&rarr;</div>
-          <div class="transform-card after rv d2">
-            <span class="transform-label">After</span>
-            <p>After, I could see exactly what part of my chart was running that loop, and what it was actually protecting me from. I stopped repeating it the moment I could actually see it coming.</p>
-          </div>
-        </div>
-        <p class="transform-closer scrim rv">That's the shift The Love Blueprint is built to hand you.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5. IS THIS FOR ME? -->
-  <section class="sec">
-    <div class="wrap">
-      <div class="list-block">
-        <h2 class="h2 scrim rv">This is for you if</h2>
-        <ul class="foryou-list panel rv d1">
-          <li class="foryou-item">You keep attracting the same type of partner or dynamic, and some part of you already knows the common denominator is you, you just don't know why.</li>
-          <li class="foryou-item">You've read the relationship books, done the healing work, and still end up back in a version of the same pattern.</li>
-          <li class="foryou-item">You're in a relationship right now and want clarity that's actually specific to your chart, not generic compatibility content.</li>
-          <li class="foryou-item">You've always sensed there's a pattern in how you love, and you want someone to name it and tell you what it's protecting.</li>
-          <li class="foryou-item">You're ready to stop repeating the same lesson and start recognizing a partner who actually meets you.</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. THIS WILL HELP YOU -->
-  <section class="sec">
-    <div class="wrap">
-      <div class="list-block trail">
-        <h2 class="h2 scrim rv">What changes when you have your <span class="italic">Blueprint</span></h2>
-        <ul class="foryou-list panel rv d1">
-          <li class="foryou-item">Finally see the exact placement in your chart running your relationship pattern, without another generic "signs you have an anxious attachment style" quiz.</li>
-          <li class="foryou-item">Know what your pattern has actually been protecting you from, without the shame, so you get to work with it instead of against it.</li>
-          <li class="foryou-item">Understand what you actually need to feel safe in love, without having to guess or perform what you think a partner wants.</li>
-          <li class="foryou-item">Walk away knowing what to recognize in a partner who actually meets you, so you get to stop choosing the same dynamic in a different outfit.</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- 7. WHAT YOU GET -->
-  <section class="sec inside-section">
-    <div class="wrap">
-      <div class="inside-head scrim">
-        <span class="eyebrow-s rv">What's included</span>
-        <h2 class="inside-heading rv d1">Everything inside your Love Blueprint</h2>
-      </div>
-      <div class="inside-grid">
-        <div class="inside-item feature rv"><span class="inside-item-num">01</span><div class="inside-item-title">Your Love Signature</div><div class="inside-item-desc">Venus, Moon and your tightest aspects, so you see the actual essence of how you love, not a Sun-sign summary.</div></div>
-        <div class="inside-item rv"><span class="inside-item-num">02</span><div class="inside-item-title">How You Love: Venus</div><div class="inside-item-desc">Your Venus sign, house and aspects. The style and quality of love you give, and what actually shapes it.</div></div>
-        <div class="inside-item rv d1"><span class="inside-item-num">03</span><div class="inside-item-title">What You Desire: Mars</div><div class="inside-item-desc">What ignites you, what you pursue, and how desire actually operates in your chart.</div></div>
-        <div class="inside-item rv"><span class="inside-item-num">04</span><div class="inside-item-title">What You Need To Feel Safe: The Moon</div><div class="inside-item-desc">Your emotional foundation, what you need to feel held, and how your Moon shapes attachment.</div></div>
-        <div class="inside-item rv d1"><span class="inside-item-num">05</span><div class="inside-item-title">The Partner You Seek: 7th House</div><div class="inside-item-desc">The qualities you're actually seeking in a partner, and what you might be projecting instead.</div></div>
-        <div class="inside-item rv"><span class="inside-item-num">06</span><div class="inside-item-title">The Pattern You Keep Repeating</div><div class="inside-item-desc">Your South Node and challenging aspects, the relational loop, and exactly what it's been protecting.</div></div>
-        <div class="inside-item rv d1"><span class="inside-item-num">07</span><div class="inside-item-title">What Happens When Love Goes Deep: 8th House</div><div class="inside-item-desc">How you handle intimacy and vulnerability, the moment love asks everything of you.</div></div>
-        <div class="inside-item rv"><span class="inside-item-num">08</span><div class="inside-item-title">Your Love Language From The Chart</div><div class="inside-item-desc">Venus, Moon and 5th house combined, how you actually receive love, not just how you give it.</div></div>
-        <div class="inside-item rv d1"><span class="inside-item-num">09</span><div class="inside-item-title">What Love Is Asking Of You</div><div class="inside-item-desc">Your North Node in relationship, your growth aspects, and a personal closing message from your chart.</div></div>
-      </div>
-    </div>
-  </section>
-  <section class="sec value-section" style="padding-top:0;">
-    <div class="wrap">
-      <div class="value-inner panel rv">
-        <p class="value-body">A single session with a relationship astrologer to unpack even one of these areas, your attachment pattern, your Venus, your 7th house, runs €80 to €150, for someone else's read on a chart they just met. The Love Blueprint gives you all nine, calculated with the Swiss Ephemeris using Whole Sign houses, written specifically for your exact chart, delivered as a PDF you keep and reread whenever the pattern shows up again.</p>
-        <p class="value-objection">This isn't a generic compatibility report with your sign swapped in. Every section is calculated from your exact birth data, then written specifically for what your chart actually shows about how you love.</p>
-        <div class="value-price">€27</div>
-        <a href="#getYours" class="btn hero-cta">Discover Your Blueprint</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 8. EXPERT ANGLE -->
+  <!-- 2. RECOGNITION -->
   <section class="sec">
     <div class="wrap">
       <div class="editorial lead scrim">
-        <h2 class="h2 rv">Here's what nobody tells you about <span class="italic">"relationship patterns"</span></h2>
-        <p class="body-l rv d1">"Communicate better" and "love yourself first" are true for everyone and specific to no one. They were never built to touch the actual mechanism repeating your pattern, so you can say all the right things and still end up in the same dynamic wearing a different face. Your birth chart is the one document that was never generic to begin with, the exact map of the sky at the moment you arrived. Read properly, it doesn't give you advice. It gives you the pattern, named, and what it's protecting.</p>
+        <h2 class="h2 rv">You've done the work. So why does it keep ending <span class="italic">the same way?</span></h2>
+        <p class="body-l rv d1">You've read the books. You know your attachment style. You can explain exactly what went wrong last time.</p>
+        <p class="body-l rv d1">And still, somewhere around month six, a familiar feeling shows up. New person, same story.</p>
+        <p class="body-l rv d2">At some point you start to wonder if the common denominator is you. It is, but not in the way you fear. There's a part of you doing the choosing, and you've just never been shown where it lives.</p>
       </div>
     </div>
   </section>
 
-  <!-- 9. WHO'S YOUR COACH -->
+  <!-- 3. WHY GENERIC ADVICE DIDN'T REACH IT -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="editorial trail scrim">
+        <h2 class="h2 rv"><span class="italic">"Communicate better"</span> was never written for you</h2>
+        <p class="body-l rv d1">Raise your standards. Love yourself first. Heal before you date. All true, and all written for everyone at once.</p>
+        <p class="body-l rv d1">Your pattern is personal. It sits in specific places in your chart: where your Venus is, what your Moon needs before it feels safe, what your 7th house is searching for, and the old habit your South Node keeps pulling you back to.</p>
+        <p class="body-l rv d2">Your birth chart is the one map drawn only for you. Read properly, it doesn't give you more advice. It shows you the mechanism, so you can finally see it coming.</p>
+        <div class="rv d2 sec-cta"><a href="#getYours" class="btn hero-cta">See My Free Love Signature</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. WHAT YOU'LL SEE -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="list-block">
+        <h2 class="h2 scrim rv">What changes when your pattern <span class="italic">has a name</span></h2>
+        <ul class="foryou-list panel rv d1">
+          <li class="foryou-item"><span><strong>The placements behind the pattern.</strong> You'll see exactly which parts of your chart are shaping who you choose, so it stops feeling like bad luck.</span></li>
+          <li class="foryou-item"><span><strong>What it has been protecting.</strong> Every pattern keeps you safe from something. Seeing what that is lets you work with it instead of blaming yourself.</span></li>
+          <li class="foryou-item"><span><strong>What you need to feel safe in love.</strong> Your Moon describes it plainly, so you can stop guessing or performing.</span></li>
+          <li class="foryou-item"><span><strong>What the right partner looks like for you.</strong> Your 7th house shows the qualities you're truly drawn to, and where you might be projecting.</span></li>
+          <li class="foryou-item"><span><strong>Your first three steps.</strong> The report closes with practical next steps written for your chart.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. A REAL EXAMPLE -->
+  <section class="sec example-section">
+    <div class="wrap">
+      <div class="example-head scrim">
+        <span class="eyebrow-s rv">A real example</span>
+        <h2 class="h2 rv d1">This is what <span class="italic">"written for your chart"</span> means</h2>
+        <p class="body-l rv d1">Here's part of my own free preview. Yours is written the same way, from your placements.</p>
+      </div>
+      <div class="example-card panel rv d2">
+        <p class="example-sig">You love strategically, not romantically, which means you're drawn to people who can build something real with you, yet your Venus in Libra at 15.8° in the 11th house keeps you intellectually curious about connection rather than emotionally fused to it.</p>
+        <div class="example-teaser">
+          <div class="example-teaser-title">The Partner You Seek</div>
+          <p>Mercury in Virgo in the 10th house rules your 7th, meaning you need a partner who can communicate clearly and think alongside you, not someone who mirrors your feelings. What does it cost you to choose someone competent over someone who makes you feel seen?</p>
+        </div>
+        <p class="example-caption">Lena's Love Blueprint preview</p>
+      </div>
+      <div class="fan rv d2" aria-label="Pages from Lena's Love Blueprint PDF">
+        <img src="/static/love/lena-signature.jpg" alt="Page from Lena's Love Blueprint: Your Love Signature" width="800" height="1131" loading="lazy">
+        <img src="/static/love/lena-partner.jpg" alt="Page from Lena's Love Blueprint: The Partner You Seek" width="800" height="1131" loading="lazy">
+        <img src="/static/love/lena-message.jpg" alt="Page from Lena's Love Blueprint: A Message From Your Chart" width="800" height="1131" loading="lazy">
+      </div>
+      <p class="example-note scrim rv">The preview shows your Love Signature and the first lines of three sections. The full report goes all the way through.</p>
+    </div>
+  </section>
+
+  <!-- 6. WHAT'S INSIDE -->
+  <section class="sec inside-section">
+    <div class="wrap">
+      <div class="inside-head scrim">
+        <span class="eyebrow-s rv">What's inside</span>
+        <h2 class="inside-heading rv d1">Your full Love Blueprint: 11 sections, one chart</h2>
+      </div>
+      <div class="inside-grid">
+        <div class="inside-item feature rv"><span class="inside-item-num">01</span><div class="inside-item-title">Your Love Signature</div><div class="inside-item-desc">Venus, Moon and your tightest aspects: the core of how you love.</div></div>
+        <div class="inside-item rv"><span class="inside-item-num">02</span><div class="inside-item-title">How You Love: Venus</div><div class="inside-item-desc">The kind of love you give, and what shapes it.</div></div>
+        <div class="inside-item rv d1"><span class="inside-item-num">03</span><div class="inside-item-title">What You Desire: Mars</div><div class="inside-item-desc">What draws you in and how you go after it.</div></div>
+        <div class="inside-item rv"><span class="inside-item-num">04</span><div class="inside-item-title">What You Need to Feel Safe: The Moon</div><div class="inside-item-desc">Your emotional foundation and how it shapes attachment.</div></div>
+        <div class="inside-item rv d1"><span class="inside-item-num">05</span><div class="inside-item-title">The 5th House: Romance, Play and How You Date</div><div class="inside-item-desc">What dating and attraction look like for you.</div></div>
+        <div class="inside-item rv"><span class="inside-item-num">06</span><div class="inside-item-title">The Partner You Seek: 7th House</div><div class="inside-item-desc">The qualities you're truly looking for, and what you might be projecting.</div></div>
+        <div class="inside-item rv d1"><span class="inside-item-num">07</span><div class="inside-item-title">The Pattern You Keep Repeating</div><div class="inside-item-desc">Your South Node and hardest aspects: the loop, and what it has protected.</div></div>
+        <div class="inside-item rv"><span class="inside-item-num">08</span><div class="inside-item-title">What Happens When Love Goes Deep: 8th House</div><div class="inside-item-desc">How you handle intimacy and being fully seen.</div></div>
+        <div class="inside-item rv d1"><span class="inside-item-num">09</span><div class="inside-item-title">Your Love Language From the Chart</div><div class="inside-item-desc">How you actually receive love, not just how you give it.</div></div>
+        <div class="inside-item rv"><span class="inside-item-num">10</span><div class="inside-item-title">A Message From Your Chart</div><div class="inside-item-desc">Your North Node and where love is asking you to grow.</div></div>
+        <div class="inside-item rv d1"><span class="inside-item-num">11</span><div class="inside-item-title">Your First Three Steps</div><div class="inside-item-desc">Clear actions to take from here.</div></div>
+      </div>
+      <p class="inside-foot scrim rv">Calculated with the Swiss Ephemeris using Whole Sign houses, then written for your exact birth data. Delivered as a designed PDF you keep.</p>
+    </div>
+  </section>
+
+  <!-- 8. WHO IT'S FOR -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="fit-grid">
+        <div>
+          <h2 class="h2 scrim rv">This is for you if</h2>
+          <ul class="foryou-list panel rv d1">
+            <li class="foryou-item">You keep ending up in the same kind of relationship and want to understand why.</li>
+            <li class="foryou-item">You've done the inner work and the pattern is still there.</li>
+            <li class="foryou-item">You're single and want to recognise the right person early, not a year in.</li>
+            <li class="foryou-item">You're in a relationship and want to understand what you bring to it.</li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="h2 scrim rv">It's not for you if</h2>
+          <ul class="foryou-list cost-list panel rv d1">
+            <li class="foryou-item">You want a prediction of the date you'll meet someone.</li>
+            <li class="foryou-item">You're looking for a Sun sign compatibility check.</li>
+            <li class="foryou-item">You need support with a relationship that feels unsafe. Please reach out to a counsellor or a local support service.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. A NOTE FROM LENA -->
   <section class="sec lena-section">
     <div class="wrap">
       <div class="lena-grid panel rv">
-        <div class="lena-photo"><img src="/static/lena.jpg" alt="Lena, creator of Celestial Blueprint"></div>
+        <div class="lena-photo"><img src="/static/lena.jpg" alt="Lena, creator of the Celestial Blueprint reports"></div>
         <div class="lena-text">
           <span class="lena-stars">✦ ✦ ✦</span>
           <h2 class="lena-heading">A note from Lena</h2>
-          <p class="lena-quote">Hey, I'm Lena. I'm the creator of the Celestial Blueprint series, and I built The Love Blueprint because I got tired of watching myself, and the women around me, do the healing work and still end up back in the same relationship pattern with a different name attached to it. I wanted something that felt like an actual conversation with my own chart, not another list of compatibility traits, something that could name the exact pattern and tell me what it was protecting me from. That's what I built this report to be for you. Not another thing to fix about yourself. Your own pattern, finally named, handed back to you.</p>
+          <p class="lena-quote">Hi, I'm Lena, the creator of the Celestial Blueprint reports.</p>
+          <p class="lena-quote">For a long time I did everything right on paper. I read the books, did the healing work, said the right things. And I still kept finding myself in the same dynamic with a different face.</p>
+          <p class="lena-quote">What changed it was reading my own chart properly. My Venus, my Moon, my 7th house. For the first time I could see what was running the pattern, instead of only what it looked like from the outside.</p>
+          <p class="lena-quote">I built The Love Blueprint so you can have that moment too. Not another thing to fix about yourself. Your own pattern, named, and handed back to you.</p>
           <span class="lena-sig">Lena</span>
-          <span class="lena-sig-label">Creator of Celestial Blueprint</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 10. CONSEQUENCE & COST -->
-  <section class="sec">
+  <!-- 10. PRICE -->
+  <section class="sec value-section">
     <div class="wrap">
-      <div class="list-block center">
-        <h2 class="h2 center scrim rv">What repeating the <span class="italic">pattern</span> actually costs you</h2>
-        <ul class="foryou-list cost-list panel rv d1">
-          <li class="foryou-item">Another relationship spent proving the same dynamic right instead of choosing something different.</li>
-          <li class="foryou-item">More time spent wondering if you're the problem, instead of knowing exactly what's running the pattern.</li>
-          <li class="foryou-item">The partner who actually meets you, harder to recognize, because you're still looking through the old pattern.</li>
-          <li class="foryou-item">The same lesson, wearing a new name, showing up again next year.</li>
-        </ul>
-        <p class="cost-closing scrim rv">Getting clear costs you ten minutes and €27. Repeating the pattern again costs you another relationship.</p>
-        <div class="center rv"><a href="#getYours" class="btn hero-cta">Discover Your Blueprint</a></div>
+      <div class="value-inner panel rv">
+        <h2 class="value-heading">Your full Love Blueprint</h2>
+        <div class="value-price">€27</div>
+        <p class="value-body">One session with a relationship astrologer often costs €80 to €150 and usually covers one or two of these areas. The Love Blueprint covers eleven, written from your chart, in a PDF you can come back to every time the pattern shows up.</p>
+        <p class="value-objection">Start with the free preview. If it sounds like you, the full report is one click away.</p>
+        <a href="#getYours" class="btn hero-cta">See My Free Love Signature</a>
+        <p class="value-small">Each report is created for your birth chart, so all sales are final. Please double-check your birth details before you buy.</p>
       </div>
     </div>
   </section>
 
-  <!-- 11. FAQ -->
-  <section class="sec faq-section">
-    <div class="wrap">
-      <div class="faq-wrap">
-        <div class="scrim">
-          <span class="eyebrow-s rv">Questions</span>
-          <h2 class="h2 rv" style="margin-bottom:0;">Frequently asked <span class="italic">questions</span></h2>
-        </div>
-        <div class="faq-list panel rv d1">
-          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Is this just a compatibility report?<span class="faq-plus">+</span></button><div class="faq-a"><p>No. Most love astrology content stops at comparing Sun signs. The Love Blueprint reads your Venus, Moon, Mars, 7th and 8th houses, and your nodes, using Whole Sign houses and the Swiss Ephemeris, to name the actual pattern running your love life, not just describe your "type."</p></div></div>
-          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">What if I don't know my exact birth time?<span class="faq-plus">+</span></button><div class="faq-a"><p>An exact time gives the most precise read, especially for your 7th house and Moon placement. If you don't have it, use your best estimate, most birth certificates or hospital records have it, and the report will still give you an accurate picture of your Venus, Mars, and the broader themes in your chart.</p></div></div>
-          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">I'm currently single. Is this still for me?<span class="faq-plus">+</span></button><div class="faq-a"><p>Yes. The pattern the report names is yours regardless of who you're with right now. Knowing it before your next relationship is exactly the point, so you recognize it the moment it starts instead of a year in.</p></div></div>
-          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">I'm in a relationship right now. Will this still apply?<span class="faq-plus">+</span></button><div class="faq-a"><p>Yes. The Love Blueprint reads your own chart, so it names your pattern, your needs, and what intimacy asks of you regardless of your relationship status. Many women read it to understand what's actually happening in a current relationship, not just to prepare for a future one.</p></div></div>
-          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">How is this different from a relationship book or podcast?<span class="faq-plus">+</span></button><div class="faq-a"><p>Those are built for everyone. Your birth chart is the exact map of the sky at the moment you were born, it only ever applies to you. The Love Blueprint reads that specific chart and writes your report from it, not from generic relationship advice.</p></div></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 12. ASTRO FORM (generator): ARRIVAL AT VENUS -->
+  <!-- 11. ASTRO FORM (generator): ARRIVAL AT VENUS -->
   <section class="form-section-wrap" id="getYours">
     <div class="wrap">
       <div class="form-shell panel" id="formShell">
@@ -631,9 +648,32 @@ input::placeholder { color:var(--ink-muted); font-style:italic; }
     </div>
   </section>
 
+  <!-- 12. QUESTIONS -->
+  <section class="sec faq-section">
+    <div class="wrap">
+      <div class="faq-wrap">
+        <div class="scrim">
+          <span class="eyebrow-s rv">Questions</span>
+          <h2 class="h2 rv" style="margin-bottom:0;">Frequently asked <span class="italic">questions</span></h2>
+        </div>
+        <div class="faq-list panel rv d1">
+          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Is this just a compatibility report?<span class="faq-plus">+</span></button><div class="faq-a"><p>No. Most love astrology content stops at comparing Sun signs. The Love Blueprint reads your Venus, Moon, Mars, 7th and 8th houses, and your nodes, using Whole Sign houses and the Swiss Ephemeris, to name the actual pattern running your love life, not just describe your "type."</p></div></div>
+          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">What if I don't know my exact birth time?<span class="faq-plus">+</span></button><div class="faq-a"><p>An exact time gives the most precise read, especially for your 7th house and Moon placement. If you don't have it, use your best estimate, most birth certificates or hospital records have it, and the report will still give you an accurate picture of your Venus, Mars, and the broader themes in your chart.</p></div></div>
+          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">I'm currently single. Is this still for me?<span class="faq-plus">+</span></button><div class="faq-a"><p>Yes. The pattern the report names is yours regardless of who you're with right now. Knowing it before your next relationship is exactly the point, so you recognize it the moment it starts instead of a year in.</p></div></div>
+          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">I'm in a relationship right now. Will this still apply?<span class="faq-plus">+</span></button><div class="faq-a"><p>Yes. The Love Blueprint reads your own chart, so it names your pattern, your needs, and what intimacy asks of you regardless of your relationship status. Many women read it to understand what's actually happening in a current relationship, not just to prepare for a future one.</p></div></div>
+          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">How is this different from a relationship book or podcast?<span class="faq-plus">+</span></button><div class="faq-a"><p>Those are built for everyone. Your birth chart is the exact map of the sky at the moment you were born, it only ever applies to you. The Love Blueprint reads that specific chart and writes your report from it, not from generic relationship advice.</p></div></div>
+          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Do I need to know astrology?<span class="faq-plus">+</span></button><div class="faq-a"><p>No. Every placement is explained in plain language, along with what it means for you.</p></div></div>
+          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">How do I get my report?<span class="faq-plus">+</span></button><div class="faq-a"><p>Your preview shows on screen. After you buy, the full PDF arrives in your inbox.</p></div></div>
+          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Can I get a refund?<span class="faq-plus">+</span></button><div class="faq-a"><p>Because every report is generated for your chart, all sales are final. The free preview lets you see the style and depth before you buy.</p></div></div>
+        </div>
+        <div class="faq-cta rv"><a href="#getYours" class="btn hero-cta">See My Free Love Signature</a></div>
+      </div>
+    </div>
+  </section>
+
   <!-- 13. DISCLAIMER -->
   <section class="disclaimer-section">
-    <p class="disclaimer">The Love Blueprint is intended for self-reflection and personal insight. It is not a substitute for professional relationship counseling or therapy. Your results are based on the birth details you provide, please double check them for accuracy before generating your report.</p>
+    <p class="disclaimer">The Love Blueprint is for self-reflection and personal insight. It is not a substitute for professional relationship counselling or therapy. Your report is based on the birth details you enter, so please check them before generating it.</p>
   </section>
 
   <!-- FOOTER -->
