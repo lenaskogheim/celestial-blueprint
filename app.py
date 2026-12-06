@@ -2122,6 +2122,64 @@ def background_generate_and_send_love(email, chart, birth_info):
 
 
 # ─────────────────────────────────────────────
+#  TEST REPORTS (owner only): full report as PDF, no checkout, no email
+# ─────────────────────────────────────────────
+TEST_REPORT_TOKEN_SHA256 = "909a0db8e88027d2d7adc357267eb60b2b640c3c7b4ae84bfd828498a13853b4"
+TEST_REPORT_JOBS = {}
+TEST_REPORT_KINDS = {
+    "love": (lambda c, b: build_love_prompt(c, b, preview_only=False)),
+    "purpose": (lambda c, b: build_prompt(c, b, preview_only=False)),
+    "shadow": (lambda c, b: build_shadow_prompt(c, b, preview_only=False)),
+}
+
+
+def _test_token_ok():
+    import hashlib, hmac
+    tok = request.headers.get("X-Test-Token", "")
+    return bool(tok) and hmac.compare_digest(hashlib.sha256(tok.encode()).hexdigest(), TEST_REPORT_TOKEN_SHA256)
+
+
+def _run_test_report(job_id, kind, d):
+    try:
+        chart = calculate_chart(d["name"], int(d["year"]), int(d["month"]), int(d["day"]), int(d["hour"]),
+                                int(d["minute"]), float(d["lat"]), float(d["lng"]), d["tz"])
+        birth_info = {"date": d["date_str"], "time": d["time_str"], "city": d["city"], "country": d["country"]}
+        report_text = clean_dashes(generate_full_report(TEST_REPORT_KINDS[kind](chart, birth_info)))
+        pdf = generate_pdf(build_space_report_html(kind, chart["name"], report_text, birth_info, chart))
+        TEST_REPORT_JOBS[job_id] = {"status": "done", "pdf": pdf}
+    except Exception as e:
+        TEST_REPORT_JOBS[job_id] = {"status": "error", "error": str(e)}
+
+
+@app.route("/admin/test-report", methods=["POST"])
+def admin_test_report_start():
+    if not _test_token_ok():
+        return "Not found", 404
+    d = request.get_json(force=True) or {}
+    kind = d.get("kind", "love")
+    if kind not in TEST_REPORT_KINDS:
+        return jsonify({"error": "unknown kind"}), 400
+    import uuid
+    job_id = uuid.uuid4().hex
+    TEST_REPORT_JOBS[job_id] = {"status": "running"}
+    threading.Thread(target=_run_test_report, args=(job_id, kind, d), daemon=True).start()
+    return jsonify({"job": job_id})
+
+
+@app.route("/admin/test-report/<job_id>")
+def admin_test_report_get(job_id):
+    if not _test_token_ok():
+        return "Not found", 404
+    job = TEST_REPORT_JOBS.get(job_id)
+    if not job:
+        return jsonify({"status": "missing"}), 404
+    if job["status"] == "done":
+        TEST_REPORT_JOBS.pop(job_id, None)
+        return Response(job["pdf"], mimetype="application/pdf")
+    return jsonify({k: v for k, v in job.items() if k != "pdf"})
+
+
+# ─────────────────────────────────────────────
 #  LOVE BLUEPRINT — routes
 # ─────────────────────────────────────────────
 
