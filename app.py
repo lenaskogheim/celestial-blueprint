@@ -1270,9 +1270,9 @@ PDF_SAMPLE_BUILDERS = {k: (lambda *args, _k=k: build_space_report_html(_k, *args
 
 def _pdf_sample_html(kind):
     from pdf_samples import SAMPLES
-    chart = calculate_chart("Sample", 1992, 6, 14, 14, 30, 41.3874, 2.1686, "Europe/Madrid")
+    chart = calculate_chart("Alba", 1992, 6, 14, 14, 30, 41.3874, 2.1686, "Europe/Madrid")
     birth_info = {"date": "14 June 1992", "time": "14:30", "city": "Barcelona", "country": "Spain"}
-    return PDF_SAMPLE_BUILDERS[kind]("Sample", SAMPLES[kind], birth_info, chart)
+    return PDF_SAMPLE_BUILDERS[kind]("Alba", SAMPLES[kind], birth_info, chart)
 
 
 @app.route("/pdf-sample/<kind>.html")
