@@ -120,12 +120,12 @@ def chart_wheel_svg(chart, theme):
         a = math.radians(180 + (lon - asc_lon))
         return C + r * math.cos(a), C - r * math.sin(a)
 
-    SYM = 'font-family="DejaVu Sans, Noto Sans Symbols, Noto Sans Symbols 2, Segoe UI Symbol, Apple Symbols, sans-serif"'
-    SIGN_T = f'{SYM} font-size="25" fill="#F4EDEA" fill-opacity="0.88"'
-    PLANET_T = f'{SYM} font-size="26" fill="{t["accent_light"]}"'
-    HOUSE_T = 'font-family="Playfair Display, DejaVu Serif, serif" font-style="italic" font-size="14" fill="#F4EDEA" fill-opacity="0.6"'
-    ANGLE_T = f'font-family="Anton, DejaVu Sans Condensed, sans-serif" font-size="15" letter-spacing="1" fill="{t["accent2_light"]}"'
     out = []
+    labels = []  # HTML text laid over the SVG: some PDF viewers draw SVG text in black
+
+    def label(x, y, text, kind):
+        labels.append((x, y, text, kind))
+
     line = "#FFECF0"
     out.append(f'<circle cx="{C}" cy="{C}" r="{R_OUT}" fill="rgb({t["glow"]})" fill-opacity="0.10"/>')
     for r, op, wdt in ((R_OUT, 0.38, 1.2), (R_SIGN, 0.34, 1), (R_HOUSE, 0.18, 1), (R_ASP, 0.18, 1)):
@@ -135,7 +135,7 @@ def chart_wheel_svg(chart, theme):
         x1, y1 = pt(i * 30, R_HOUSE); x2, y2 = pt(i * 30, R_OUT)
         out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{line}" stroke-opacity="0.34" stroke-width="1"/>')
         gx, gy = pt(i * 30 + 15, (R_OUT + R_SIGN) / 2)
-        out.append(f'<text x="{gx:.1f}" y="{gy + 7:.1f}" text-anchor="middle" {SIGN_T}>{SIGN_GLYPHS[i]}{VS}</text>')
+        label(gx, gy, SIGN_GLYPHS[i], "sign")
         for d in range(5, 30, 5):
             a1, b1 = pt(i * 30 + d, R_SIGN); a2, b2 = pt(i * 30 + d, R_SIGN - (3 if d % 10 else 6))
             out.append(f'<line x1="{a1:.1f}" y1="{b1:.1f}" x2="{a2:.1f}" y2="{b2:.1f}" stroke="{line}" stroke-opacity="0.2" stroke-width="1"/>')
@@ -143,7 +143,7 @@ def chart_wheel_svg(chart, theme):
     for h in range(12):
         s = (asc_idx + h) % 12
         hx, hy = pt(s * 30 + 15, (R_SIGN + R_HOUSE) / 2)
-        out.append(f'<text x="{hx:.1f}" y="{hy + 5:.1f}" text-anchor="middle" {HOUSE_T}>{h + 1}</text>')
+        label(hx, hy, str(h + 1), "house")
 
     mc = chart["angles"].get("MC", {})
     mc_lon = _lon(mc.get("sign"), mc.get("position"))
@@ -154,7 +154,7 @@ def chart_wheel_svg(chart, theme):
         x1, y1 = pt(lon, R_ASP); x2, y2 = pt(lon, R_HOUSE)
         out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{t["accent2_light"]}" stroke-opacity="0.75" stroke-width="1.4"/>')
         lx, ly = pt(lon, R_ASP - 19)
-        out.append(f'<text x="{lx:.1f}" y="{ly + 5:.1f}" text-anchor="middle" {ANGLE_T}>{lab}</text>')
+        label(lx, ly, lab, "angle")
 
     planets = []
     for pname, glyph in PLANET_GLYPHS.items():
@@ -189,7 +189,7 @@ def chart_wheel_svg(chart, theme):
         if abs(((q["disp"] - q["lon"] + 180) % 360) - 180) > 1.5:
             cx1, cy1 = pt(q["lon"], R_HOUSE - 10); cx2, cy2 = pt(q["disp"], R_PL + 14)
             out.append(f'<line x1="{cx1:.1f}" y1="{cy1:.1f}" x2="{cx2:.1f}" y2="{cy2:.1f}" stroke="{line}" stroke-opacity="0.2" stroke-width="0.8"/>')
-        out.append(f'<text x="{gx:.1f}" y="{gy + 9:.1f}" text-anchor="middle" {PLANET_T}>{q["glyph"]}{VS}</text>')
+        label(gx, gy, q["glyph"], "planet")
         pos[q["name"]] = q["lon"]
 
     asp_cols = {"trine": t["accent_light"], "sextile": t["accent_light"],
@@ -210,8 +210,13 @@ def chart_wheel_svg(chart, theme):
         dash = ' stroke-dasharray="4 3"' if kind in ("sextile", "square") else ""
         out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{asp_cols[kind]}" stroke-opacity="{op:.2f}" stroke-width="1.5"{dash}/>')
 
-    return ('<svg class="wheel" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">'
-            + "".join(out) + "</svg>")
+    svg = ('<svg class="wheel" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">'
+           + "".join(out) + "</svg>")
+    k = 112 / 600  # mm per SVG unit (wheel is 112mm wide)
+    html = "".join(
+        f'<div class="wl wl-{kind}" style="left:{x * k - 6:.2f}mm;top:{y * k - 3:.2f}mm">{text}</div>'
+        for x, y, text, kind in labels)
+    return svg + html
 
 
 def build_space_pdf_html(theme, name, report_body_html, birth_info, chart, cells):
@@ -278,8 +283,13 @@ body {{ font-family: 'Playfair Display', Georgia, serif; color: #2E2630; }}
 .brand .l1 {{ display: block; color: {t['accent_light']}; }}
 .brand .l2 {{ display: block; color: {t['accent2_light']}; }}
 .cover .tagline {{ margin: 3mm 0 0; font-style: italic; font-size: 10.5pt; color: rgba(240,226,232,0.78); letter-spacing: 0.04em; }}
-.wheel-wrap {{ margin: 4mm auto 0; width: 112mm; height: 112mm; }}
-.wheel {{ width: 112mm; height: 112mm; }}
+.wheel-wrap {{ margin: 4mm auto 0; width: 112mm; height: 112mm; position: relative; }}
+.wheel {{ width: 112mm; height: 112mm; position: absolute; left: 0; top: 0; }}
+.wl {{ position: absolute; width: 12mm; height: 6mm; line-height: 6mm; text-align: center; color: #FFFFFF; }}
+.wl-sign {{ font-family: 'DejaVu Sans', {SYMBOL_FONTS}; font-size: 12.5pt; color: #FFFFFF; }}
+.wl-planet {{ font-family: 'DejaVu Sans', {SYMBOL_FONTS}; font-size: 13pt; color: #FFFFFF; }}
+.wl-house {{ font-family: 'Playfair Display', serif; font-style: italic; font-size: 7.5pt; color: rgba(255,255,255,0.75); }}
+.wl-angle {{ font-family: 'Anton', sans-serif; font-size: 7.5pt; letter-spacing: 0.5pt; color: {t['accent2_light']}; }}
 .w-sign {{ font-family: {SYMBOL_FONTS}; font-size: 27px; fill: #F4EDEA; fill-opacity: 0.88; }}
 .w-planet {{ font-family: {SYMBOL_FONTS}; font-size: 28px; fill: {t['accent_light']}; }}
 .w-house {{ font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-size: 14px; fill: #F4EDEA; fill-opacity: 0.6; }}
