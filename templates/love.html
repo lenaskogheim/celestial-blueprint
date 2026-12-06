@@ -93,8 +93,9 @@ body.reading .hud { opacity:0; }
 /* soft scrim only where loose text sits */
 .scrim { position:relative; }
 .scrim::before {
-  content:''; position:absolute; inset:-14% -12%; z-index:-1; pointer-events:none;
-  background:radial-gradient(closest-side, rgba(7,5,13,0.62), rgba(7,5,13,0.32) 62%, rgba(7,5,13,0) 100%);
+  content:''; position:absolute; inset:-45% -14%; z-index:-1; pointer-events:none;
+  background:radial-gradient(farthest-side, rgba(7,5,13,0.42), rgba(7,5,13,0.24) 45%, rgba(7,5,13,0.08) 75%, rgba(7,5,13,0) 100%);
+  filter:blur(24px);
 }
 .btn {
   display:inline-block; padding:1.15rem 2.6rem;
@@ -598,6 +599,29 @@ input::placeholder { color:var(--ink-muted); font-style:italic; }
     </div>
   </section>
 
+  <!-- 12. QUESTIONS -->
+  <section class="sec faq-section">
+    <div class="wrap">
+      <div class="faq-wrap">
+        <div class="scrim">
+          <span class="eyebrow-s rv">Questions</span>
+          <h2 class="h2 rv" style="margin-bottom:0;">Frequently asked <span class="italic">questions</span></h2>
+        </div>
+        <div class="faq-list panel rv d1">
+          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Is this just a compatibility report?<span class="faq-plus">+</span></button><div class="faq-a"><p>No. Most love astrology content stops at comparing Sun signs. The Love Blueprint reads your Venus, Moon, Mars, 7th and 8th houses, and your nodes, using Whole Sign houses and the Swiss Ephemeris, to name the actual pattern running your love life, not just describe your "type."</p></div></div>
+          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">What if I don't know my exact birth time?<span class="faq-plus">+</span></button><div class="faq-a"><p>An exact time gives the most precise read, especially for your 7th house and Moon placement. If you don't have it, use your best estimate, most birth certificates or hospital records have it, and the report will still give you an accurate picture of your Venus, Mars, and the broader themes in your chart.</p></div></div>
+          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">I'm currently single. Is this still for me?<span class="faq-plus">+</span></button><div class="faq-a"><p>Yes. The pattern the report names is yours regardless of who you're with right now. Knowing it before your next relationship is exactly the point, so you recognize it the moment it starts instead of a year in.</p></div></div>
+          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">I'm in a relationship right now. Will this still apply?<span class="faq-plus">+</span></button><div class="faq-a"><p>Yes. The Love Blueprint reads your own chart, so it names your pattern, your needs, and what intimacy asks of you regardless of your relationship status. Many women read it to understand what's actually happening in a current relationship, not just to prepare for a future one.</p></div></div>
+          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">How is this different from a relationship book or podcast?<span class="faq-plus">+</span></button><div class="faq-a"><p>Those are built for everyone. Your birth chart is the exact map of the sky at the moment you were born, it only ever applies to you. The Love Blueprint reads that specific chart and writes your report from it, not from generic relationship advice.</p></div></div>
+          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Do I need to know astrology?<span class="faq-plus">+</span></button><div class="faq-a"><p>No. Every placement is explained in plain language, along with what it means for you.</p></div></div>
+          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">How do I get my report?<span class="faq-plus">+</span></button><div class="faq-a"><p>Your preview shows on screen. After you buy, the full PDF arrives in your inbox.</p></div></div>
+          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Can I get a refund?<span class="faq-plus">+</span></button><div class="faq-a"><p>Because every report is generated for your chart, all sales are final. The free preview lets you see the style and depth before you buy.</p></div></div>
+        </div>
+        <div class="faq-cta rv"><a href="#getYours" class="btn hero-cta">See My Free Love Signature</a></div>
+      </div>
+    </div>
+  </section>
+
   <!-- 11. ASTRO FORM (generator): ARRIVAL AT VENUS -->
   <section class="form-section-wrap" id="getYours">
     <div class="wrap">
@@ -648,28 +672,6 @@ input::placeholder { color:var(--ink-muted); font-style:italic; }
     </div>
   </section>
 
-  <!-- 12. QUESTIONS -->
-  <section class="sec faq-section">
-    <div class="wrap">
-      <div class="faq-wrap">
-        <div class="scrim">
-          <span class="eyebrow-s rv">Questions</span>
-          <h2 class="h2 rv" style="margin-bottom:0;">Frequently asked <span class="italic">questions</span></h2>
-        </div>
-        <div class="faq-list panel rv d1">
-          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Is this just a compatibility report?<span class="faq-plus">+</span></button><div class="faq-a"><p>No. Most love astrology content stops at comparing Sun signs. The Love Blueprint reads your Venus, Moon, Mars, 7th and 8th houses, and your nodes, using Whole Sign houses and the Swiss Ephemeris, to name the actual pattern running your love life, not just describe your "type."</p></div></div>
-          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">What if I don't know my exact birth time?<span class="faq-plus">+</span></button><div class="faq-a"><p>An exact time gives the most precise read, especially for your 7th house and Moon placement. If you don't have it, use your best estimate, most birth certificates or hospital records have it, and the report will still give you an accurate picture of your Venus, Mars, and the broader themes in your chart.</p></div></div>
-          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">I'm currently single. Is this still for me?<span class="faq-plus">+</span></button><div class="faq-a"><p>Yes. The pattern the report names is yours regardless of who you're with right now. Knowing it before your next relationship is exactly the point, so you recognize it the moment it starts instead of a year in.</p></div></div>
-          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">I'm in a relationship right now. Will this still apply?<span class="faq-plus">+</span></button><div class="faq-a"><p>Yes. The Love Blueprint reads your own chart, so it names your pattern, your needs, and what intimacy asks of you regardless of your relationship status. Many women read it to understand what's actually happening in a current relationship, not just to prepare for a future one.</p></div></div>
-          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">How is this different from a relationship book or podcast?<span class="faq-plus">+</span></button><div class="faq-a"><p>Those are built for everyone. Your birth chart is the exact map of the sky at the moment you were born, it only ever applies to you. The Love Blueprint reads that specific chart and writes your report from it, not from generic relationship advice.</p></div></div>
-          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Do I need to know astrology?<span class="faq-plus">+</span></button><div class="faq-a"><p>No. Every placement is explained in plain language, along with what it means for you.</p></div></div>
-          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">How do I get my report?<span class="faq-plus">+</span></button><div class="faq-a"><p>Your preview shows on screen. After you buy, the full PDF arrives in your inbox.</p></div></div>
-          <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Can I get a refund?<span class="faq-plus">+</span></button><div class="faq-a"><p>Because every report is generated for your chart, all sales are final. The free preview lets you see the style and depth before you buy.</p></div></div>
-        </div>
-        <div class="faq-cta rv"><a href="#getYours" class="btn hero-cta">See My Free Love Signature</a></div>
-      </div>
-    </div>
-  </section>
 
   <!-- 13. DISCLAIMER -->
   <section class="disclaimer-section">
