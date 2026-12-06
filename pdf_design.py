@@ -101,11 +101,59 @@ def _light_logo():
     return uri
 
 
+def _nice_date(value):
+    """'1992-09-13' -> '13 September 1992'; anything else is shown as given."""
+    import datetime
+    try:
+        d = datetime.date.fromisoformat(str(value).strip())
+        return f"{d.day} {d.strftime('%B')} {d.year}"
+    except ValueError:
+        return str(value)
+
+
 def _lon(sign, pos):
     try:
         return SIGN_ORDER.index(sign) * 30 + float(pos)
     except (ValueError, TypeError):
         return None
+
+
+def _spread(lons, sep):
+    """Spread glyph positions so neighbours are at least `sep` degrees apart.
+    Planets closer than that (conjunctions, stelliums) form a cluster that is laid out evenly
+    around its own centre; clusters keep merging until nothing overlaps. Input must be sorted."""
+    n = len(lons)
+    if n < 2:
+        return list(lons)
+    gaps = [((lons[(i + 1) % n] - lons[i]) % 360, i) for i in range(n)]
+    cut = max(gaps)[1] + 1  # start just after the widest empty arc, so the line never wraps mid-cluster
+    order = [(cut + k) % n for k in range(n)]
+    xs, prev = [], None
+    for i in order:
+        x = lons[i]
+        while prev is not None and x < prev:
+            x += 360
+        xs.append(x)
+        prev = x
+    clusters = [[k] for k in range(n)]
+
+    def layout(c):
+        centre = sum(xs[k] for k in c) / len(c)
+        return [centre + (j - (len(c) - 1) / 2) * sep for j in range(len(c))]
+
+    merged = True
+    while merged:
+        merged = False
+        for i in range(len(clusters) - 1):
+            if layout(clusters[i])[-1] + sep > layout(clusters[i + 1])[0] + 1e-6:
+                clusters[i] = clusters[i] + clusters.pop(i + 1)
+                merged = True
+                break
+    out = [0.0] * n
+    for c in clusters:
+        for k, d in zip(c, layout(c)):
+            out[order[k]] = d % 360
+    return out
 
 
 def chart_wheel_svg(chart, theme):
@@ -165,21 +213,8 @@ def chart_wheel_svg(chart, theme):
         if lon is not None:
             planets.append({"name": pname, "glyph": glyph, "lon": lon % 360, "disp": lon % 360})
     planets.sort(key=lambda q: q["lon"])
-    MIN_SEP = 10.5
-    for _ in range(60):
-        moved = False
-        for i in range(len(planets) - 1 if len(planets) < 2 else len(planets)):
-            a, b = planets[i], planets[(i + 1) % len(planets)]
-            if a is b:
-                continue
-            gap = (b["disp"] - a["disp"]) % 360
-            if gap < MIN_SEP:
-                push = (MIN_SEP - gap) / 2 + 0.05
-                a["disp"] = (a["disp"] - push) % 360
-                b["disp"] = (b["disp"] + push) % 360
-                moved = True
-        if not moved:
-            break
+    for q, d in zip(planets, _spread([q["lon"] for q in planets], 11.5)):
+        q["disp"] = d
 
     pos = {}
     for q in planets:
@@ -225,7 +260,7 @@ def build_space_pdf_html(theme, name, report_body_html, birth_info, chart, cells
     esc = html.escape
     name_e = esc(name)
     poss = "&#39;" if name.endswith("s") else "&#39;s"
-    meta = (f"{esc(str(birth_info['date']))} · {esc(str(birth_info['time']))} · "
+    meta = (f"{esc(_nice_date(birth_info['date']))} · {esc(str(birth_info['time']))} · "
             f"{esc(str(birth_info['city'])).upper()}, {esc(str(birth_info['country'])).upper()}")
     stars = _starfield_svg(t["seed"])
     stars_small = _starfield_svg(t["seed"] + 100, 595, 300, 150)
