@@ -38,4 +38,51 @@ LOVE_SAMPLE = (
       "**Step three**\n\n" + _P3 + " " + _P3 + "\n\n"
 )
 
-SAMPLES = {"love": LOVE_SAMPLE}
+
+def _sub(title):
+    return f"### {title}\n\n{_P1}\n\n{_P3}\n\n"
+
+
+def _closing(message_title, steps_title, steps):
+    out = (f"## {message_title}\n\n"
+           "This is sample text for the closing message, written as if the chart itself is speaking. In the real report it "
+           "says the thing the whole report has been building toward, in one paragraph that ends on an invitation.\n\n"
+           f"## {steps_title}\n\n")
+    for s in steps:
+        out += f"### {s}\n\n{_P3} {_P3}\n\n"
+    return out
+
+
+PURPOSE_SAMPLE = (
+    "## Your Soul's Signature\n\n"
+    "This opening paragraph is sample text. In the real report it captures the core of this reader's purpose in a few "
+    "sentences, set large as the first thing she reads.\n\n"
+    + _section("Your IC, Where You Come From", sub=False)
+    + _section("Your Life Purpose", sub=False)
+    + "## Your Career Path & Calling\n\n" + _P1 + "\n\n"
+    + _sub("The 10th House: Your Vocation") + _sub("The 6th House: Your Daily Work")
+    + _sub("The 2nd House: Money and Values") + _sub("The MC: Your Public Reputation")
+    + "## Careers That Fit Your Chart\n\n" + _P1 + "\n\n" + _sub("Sample career one") + _sub("Sample career two")
+    + "## Your Unique Gifts\n\n" + _P2 + "\n\n" + _sub("Gift One: A sample gift title") + _sub("Gift Two: A sample gift title")
+    + "## Your Greatest Challenges\n\n" + _P2 + "\n\n" + _sub("Challenge One: A sample pattern") + _sub("Challenge Two: A sample pattern")
+    + "## Your Business & Personal Brand Blueprint\n\n" + _P3 + "\n\n"
+    + _sub("Brand Identity & Aesthetic") + _sub("Content Style & Voice") + _sub("Platform Fit")
+    + _closing("A Message From Your Chart", "Your First Three Steps",
+               ["Step One: A sample action", "Step Two: A sample action", "Step Three: A sample action"])
+)
+
+SHADOW_SAMPLE = (
+    "## Your Shadow Signature\n\n"
+    "This opening paragraph is sample text. In the real report it names the shadow this reader carries in a few "
+    "sentences, set large as the first thing she reads.\n\n"
+    + _section("The Wound: Chiron")
+    + _section("The Pattern: South Node & Saturn")
+    + _section("The Hidden Room: The 12th House", sub=False)
+    + _section("The Transformer: Pluto")
+    + _section("How Your Shadow Speaks", sub=False)
+    + _section("The Hidden Gift")
+    + _closing("A Message From Your Shadow", "Your Integration Practices",
+               ["The Internal Practice", "The Somatic Practice", "The Relational Practice"])
+)
+
+SAMPLES = {"love": LOVE_SAMPLE, "purpose": PURPOSE_SAMPLE, "shadow": SHADOW_SAMPLE}

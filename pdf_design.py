@@ -33,7 +33,7 @@ THEMES = {
     },
     "purpose": {
         "line1": "The Purpose", "line2": "Blueprint",
-        "tagline": "Purpose · Career · Business · Brand",
+        "tagline": "Life Purpose · Career · Personal Brand",
         "accent": "#A8541E", "accent_light": "#F2C38E",
         "accent2": "#C04C2D", "accent2_light": "#E77850",
         "glow": "190,110,40", "glow2": "120,60,110",
@@ -42,7 +42,7 @@ THEMES = {
     },
     "shadow": {
         "line1": "The Shadow", "line2": "Blueprint",
-        "tagline": "Wound · Pattern · Power · Integration",
+        "tagline": "The Wound · The Pattern · The Hidden Gift",
         "accent": "#5B42A8", "accent_light": "#BBA8F5",
         "accent2": "#C04C2D", "accent2_light": "#E77850",
         "glow": "92,62,170", "glow2": "36,96,140",

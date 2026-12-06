@@ -1114,7 +1114,7 @@ def background_generate_and_send(email, chart, birth_info):
         prompt = build_prompt(chart, birth_info, preview_only=False)
         report_text = generate_full_report(prompt)
         # Build PDF from styled HTML
-        pdf_html = build_pdf_html(chart["name"], report_text, birth_info, chart)
+        pdf_html = build_space_report_html("purpose", chart["name"], report_text, birth_info, chart)
         pdf_bytes = generate_pdf(pdf_html)
         # Build short personal email body
         email_body = build_email_body_html(chart["name"])
@@ -1241,7 +1241,7 @@ def home_old():
 
 
 # Design preview of the report PDFs, built from a sample chart and placeholder text (no customer data, no AI call)
-PDF_SAMPLE_BUILDERS = {"love": lambda *args: build_love_pdf_html_v2(*args)}
+PDF_SAMPLE_BUILDERS = {k: (lambda *args, _k=k: build_space_report_html(_k, *args)) for k in ("love", "purpose", "shadow")}
 
 
 def _pdf_sample_html(kind):
@@ -2058,17 +2058,58 @@ def love_cover_cells(chart):
     ]
 
 
-def build_love_pdf_html_v2(name, report_text, birth_info, chart):
-    """Space design (dark cover with chart wheel, light pages inside)."""
+def purpose_cover_cells(chart):
+    p = chart["planets"]
+    a = chart["angles"]
+    return [
+        ("Rising", a["ASC"]["sign"], "1st"),
+        ("Sun", p["Sun"]["sign"], p["Sun"]["house"]),
+        ("Moon", p["Moon"]["sign"], p["Moon"]["house"]),
+        ("Mercury", p["Mercury"]["sign"], p["Mercury"]["house"]),
+        ("Venus", p["Venus"]["sign"], p["Venus"]["house"]),
+        ("Mars", p["Mars"]["sign"], p["Mars"]["house"]),
+        ("Jupiter", p["Jupiter"]["sign"], p["Jupiter"]["house"]),
+        ("Saturn", p["Saturn"]["sign"], p["Saturn"]["house"]),
+        ("MC", a["MC"]["sign"], f"H{a['MC']['ws_house']}"),
+        ("IC", a["IC"]["sign"], f"H{a['IC']['ws_house']}"),
+    ]
+
+
+def shadow_cover_cells(chart):
+    p = chart["planets"]
+    a = chart["angles"]
+    return [
+        ("Rising", a["ASC"]["sign"], "1st"),
+        ("Sun", p["Sun"]["sign"], p["Sun"]["house"]),
+        ("Moon", p["Moon"]["sign"], p["Moon"]["house"]),
+        ("Mars", p["Mars"]["sign"], p["Mars"]["house"]),
+        ("Saturn", p["Saturn"]["sign"], p["Saturn"]["house"]),
+        ("Neptune", p["Neptune"]["sign"], p["Neptune"]["house"]),
+        ("Pluto", p["Pluto"]["sign"], p["Pluto"]["house"]),
+        ("S.Node", p["South Node"]["sign"], p["South Node"]["house"]),
+        ("N.Node", p["North Node"]["sign"], p["North Node"]["house"]),
+        ("Chiron", p["Chiron"]["sign"], p["Chiron"]["house"]),
+    ]
+
+
+COVER_CELLS = {"love": love_cover_cells, "purpose": purpose_cover_cells, "shadow": shadow_cover_cells}
+
+
+def build_space_report_html(theme, name, report_text, birth_info, chart):
+    """Space design (dark cover with chart wheel, light pages inside), used for all three reports."""
     from pdf_design import build_space_pdf_html
-    return build_space_pdf_html("love", name, markdown_to_html(report_text), birth_info, chart, love_cover_cells(chart))
+    return build_space_pdf_html(theme, name, markdown_to_html(report_text), birth_info, chart, COVER_CELLS[theme](chart))
+
+
+def build_love_pdf_html_v2(name, report_text, birth_info, chart):
+    return build_space_report_html("love", name, report_text, birth_info, chart)
 
 
 def background_generate_and_send_love(email, chart, birth_info):
     try:
         prompt = build_love_prompt(chart, birth_info, preview_only=False)
         report_text = generate_full_report(prompt)
-        pdf_html = build_love_pdf_html(chart["name"], report_text, birth_info, chart)
+        pdf_html = build_love_pdf_html_v2(chart["name"], report_text, birth_info, chart)
         pdf_bytes = generate_pdf(pdf_html)
         email_body = build_love_email_body_html(chart["name"])
         send_report_email(
@@ -2689,7 +2730,7 @@ def background_generate_and_send_shadow(email, chart, birth_info):
     try:
         prompt = build_shadow_prompt(chart, birth_info, preview_only=False)
         report_text = generate_full_report(prompt)
-        pdf_html = build_shadow_pdf_html(chart["name"], report_text, birth_info, chart)
+        pdf_html = build_space_report_html("shadow", chart["name"], report_text, birth_info, chart)
         pdf_bytes = generate_pdf(pdf_html)
         email_body = build_shadow_email_body_html(chart["name"])
         send_report_email(
