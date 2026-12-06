@@ -1240,6 +1240,35 @@ def home_old():
     return render_template("home_old.html")
 
 
+# Design preview of the report PDFs, built from a sample chart and placeholder text (no customer data, no AI call)
+PDF_SAMPLE_BUILDERS = {"love": lambda *args: build_love_pdf_html_v2(*args)}
+
+
+def _pdf_sample_html(kind):
+    from pdf_samples import SAMPLES
+    chart = calculate_chart("Sample", 1992, 6, 14, 14, 30, 41.3874, 2.1686, "Europe/Madrid")
+    birth_info = {"date": "14 June 1992", "time": "14:30", "city": "Barcelona", "country": "Spain"}
+    return PDF_SAMPLE_BUILDERS[kind]("Sample", SAMPLES[kind], birth_info, chart)
+
+
+@app.route("/pdf-sample/<kind>.html")
+def pdf_sample_html(kind):
+    if kind not in PDF_SAMPLE_BUILDERS:
+        return "Not found", 404
+    return _pdf_sample_html(kind)
+
+
+@app.route("/pdf-sample/<kind>.pdf")
+def pdf_sample_pdf(kind):
+    if kind not in PDF_SAMPLE_BUILDERS:
+        return "Not found", 404
+    pdf = generate_pdf(_pdf_sample_html(kind))
+    if not pdf:
+        return "PDF generation is not available on this machine", 503
+    return Response(pdf, mimetype="application/pdf",
+                    headers={"Content-Disposition": f"inline; filename={kind}-blueprint-sample.pdf"})
+
+
 @app.route("/purpose")
 def purpose():
     return render_template("index.html",
@@ -2010,6 +2039,29 @@ def build_love_pdf_html(name, report_text, birth_info, chart):
   </div>
 </div>
 </body></html>"""
+
+
+def love_cover_cells(chart):
+    p = chart["planets"]
+    a = chart["angles"]
+    return [
+        ("Rising", a["ASC"]["sign"], "1st"),
+        ("Sun", p["Sun"]["sign"], p["Sun"]["house"]),
+        ("Moon", p["Moon"]["sign"], p["Moon"]["house"]),
+        ("Venus", p["Venus"]["sign"], p["Venus"]["house"]),
+        ("Mars", p["Mars"]["sign"], p["Mars"]["house"]),
+        ("Mercury", p["Mercury"]["sign"], p["Mercury"]["house"]),
+        ("Jupiter", p["Jupiter"]["sign"], p["Jupiter"]["house"]),
+        ("Saturn", p["Saturn"]["sign"], p["Saturn"]["house"]),
+        ("N.Node", p["North Node"]["sign"], p["North Node"]["house"]),
+        ("Chiron", p["Chiron"]["sign"], p["Chiron"]["house"]),
+    ]
+
+
+def build_love_pdf_html_v2(name, report_text, birth_info, chart):
+    """Space design (dark cover with chart wheel, light pages inside)."""
+    from pdf_design import build_space_pdf_html
+    return build_space_pdf_html("love", name, markdown_to_html(report_text), birth_info, chart, love_cover_cells(chart))
 
 
 def background_generate_and_send_love(email, chart, birth_info):
