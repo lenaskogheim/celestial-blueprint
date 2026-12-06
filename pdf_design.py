@@ -13,7 +13,7 @@ import random
 
 SIGN_ORDER = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo",
               "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"]
-VS = "︎"  # ask for the text (not emoji) form of a symbol
+VS = ""  # a text-style selector renders as a dotted circle in WeasyPrint, so none
 SIGN_GLYPHS = ["♈", "♉", "♊", "♋", "♌", "♍", "♎", "♏", "♐", "♑", "♒", "♓"]
 PLANET_GLYPHS = {
     "Sun": "☉", "Moon": "☽", "Mercury": "☿", "Venus": "♀", "Mars": "♂",
@@ -120,6 +120,11 @@ def chart_wheel_svg(chart, theme):
         a = math.radians(180 + (lon - asc_lon))
         return C + r * math.cos(a), C - r * math.sin(a)
 
+    SYM = 'font-family="DejaVu Sans, Noto Sans Symbols, Noto Sans Symbols 2, Segoe UI Symbol, Apple Symbols, sans-serif"'
+    SIGN_T = f'{SYM} font-size="25" fill="#F4EDEA" fill-opacity="0.88"'
+    PLANET_T = f'{SYM} font-size="26" fill="{t["accent_light"]}"'
+    HOUSE_T = 'font-family="Playfair Display, DejaVu Serif, serif" font-style="italic" font-size="14" fill="#F4EDEA" fill-opacity="0.6"'
+    ANGLE_T = f'font-family="Anton, DejaVu Sans Condensed, sans-serif" font-size="15" letter-spacing="1" fill="{t["accent2_light"]}"'
     out = []
     line = "#FFECF0"
     out.append(f'<circle cx="{C}" cy="{C}" r="{R_OUT}" fill="rgb({t["glow"]})" fill-opacity="0.10"/>')
@@ -130,7 +135,7 @@ def chart_wheel_svg(chart, theme):
         x1, y1 = pt(i * 30, R_HOUSE); x2, y2 = pt(i * 30, R_OUT)
         out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{line}" stroke-opacity="0.34" stroke-width="1"/>')
         gx, gy = pt(i * 30 + 15, (R_OUT + R_SIGN) / 2)
-        out.append(f'<text x="{gx:.1f}" y="{gy + 7:.1f}" text-anchor="middle" class="w-sign" dy="2">{SIGN_GLYPHS[i]}{VS}</text>')
+        out.append(f'<text x="{gx:.1f}" y="{gy + 7:.1f}" text-anchor="middle" {SIGN_T}>{SIGN_GLYPHS[i]}{VS}</text>')
         for d in range(5, 30, 5):
             a1, b1 = pt(i * 30 + d, R_SIGN); a2, b2 = pt(i * 30 + d, R_SIGN - (3 if d % 10 else 6))
             out.append(f'<line x1="{a1:.1f}" y1="{b1:.1f}" x2="{a2:.1f}" y2="{b2:.1f}" stroke="{line}" stroke-opacity="0.2" stroke-width="1"/>')
@@ -138,7 +143,7 @@ def chart_wheel_svg(chart, theme):
     for h in range(12):
         s = (asc_idx + h) % 12
         hx, hy = pt(s * 30 + 15, (R_SIGN + R_HOUSE) / 2)
-        out.append(f'<text x="{hx:.1f}" y="{hy + 5:.1f}" text-anchor="middle" class="w-house">{h + 1}</text>')
+        out.append(f'<text x="{hx:.1f}" y="{hy + 5:.1f}" text-anchor="middle" {HOUSE_T}>{h + 1}</text>')
 
     mc = chart["angles"].get("MC", {})
     mc_lon = _lon(mc.get("sign"), mc.get("position"))
@@ -149,7 +154,7 @@ def chart_wheel_svg(chart, theme):
         x1, y1 = pt(lon, R_ASP); x2, y2 = pt(lon, R_HOUSE)
         out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{t["accent2_light"]}" stroke-opacity="0.75" stroke-width="1.4"/>')
         lx, ly = pt(lon, R_ASP - 19)
-        out.append(f'<text x="{lx:.1f}" y="{ly + 5:.1f}" text-anchor="middle" class="w-angle">{lab}</text>')
+        out.append(f'<text x="{lx:.1f}" y="{ly + 5:.1f}" text-anchor="middle" {ANGLE_T}>{lab}</text>')
 
     planets = []
     for pname, glyph in PLANET_GLYPHS.items():
@@ -184,7 +189,7 @@ def chart_wheel_svg(chart, theme):
         if abs(((q["disp"] - q["lon"] + 180) % 360) - 180) > 1.5:
             cx1, cy1 = pt(q["lon"], R_HOUSE - 10); cx2, cy2 = pt(q["disp"], R_PL + 14)
             out.append(f'<line x1="{cx1:.1f}" y1="{cy1:.1f}" x2="{cx2:.1f}" y2="{cy2:.1f}" stroke="{line}" stroke-opacity="0.2" stroke-width="0.8"/>')
-        out.append(f'<text x="{gx:.1f}" y="{gy + 9:.1f}" text-anchor="middle" class="w-planet">{q["glyph"]}{VS}</text>')
+        out.append(f'<text x="{gx:.1f}" y="{gy + 9:.1f}" text-anchor="middle" {PLANET_T}>{q["glyph"]}{VS}</text>')
         pos[q["name"]] = q["lon"]
 
     asp_cols = {"trine": t["accent_light"], "sextile": t["accent_light"],
