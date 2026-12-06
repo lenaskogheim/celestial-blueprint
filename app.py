@@ -199,7 +199,31 @@ def build_language_guidance(dominant_element, asc_element, element_balance):
     return "\n".join(parts)
 
 
-def build_prompt(chart, birth_info, preview_only=False):
+PREVIEW_TEASERS = {
+    "purpose": ["Your Life Purpose", "Careers That Fit Your Chart", "Your Greatest Challenges"],
+    "love": ["How You Love: Venus", "The 5th House: Romance, Play, and How You Date", "The Partner You Seek: 7th House"],
+    "shadow": ["The Wound: Chiron", "The Pattern: South Node & Saturn", "The Hidden Gift"],
+}
+
+
+def preview_teaser_instructions(kind, name):
+    """Extra instructions for the free on-screen preview: three short chapter teasers after the opening."""
+    heads = "\n".join(f"## {h}\n[teaser]" for h in PREVIEW_TEASERS[kind])
+    return f"""
+
+IN ADDITION to the opening paragraph (this overrides "output only the paragraph text"), write three short chapter teasers. The opening paragraph comes first with no heading. Then a blank line, then exactly this structure, using these headings word for word:
+
+{heads}
+
+Rules for every teaser:
+- EXACTLY 2 sentences, 30 to 50 words in total.
+- Sentence one names a specific placement from this chart (sign and house, plus an aspect with its exact orb where it fits) and states one precise truth about {name} that she will recognise immediately. It must be specific enough that it could not describe anyone else.
+- Sentence two opens the question or tension that the full chapter answers, and does NOT resolve it. It should leave her wanting to read the rest.
+- Do not repeat anything already said in the opening paragraph, and do not repeat a placement between teasers.
+- Same voice and register as the opening paragraph. No sales language. Never mention reports, PDFs, payment, unlocking or "the full chapter". Do not use em-dashes."""
+
+
+def build_prompt(chart, birth_info, preview_only=False, teasers=False):
     pd = chart["planets"]
     a = chart["angles"]
     hr = chart["house_rulers"]
@@ -349,7 +373,7 @@ KEY ASPECTS (tightest first, all major aspects):
 
 {chart_data}
 
-Write ONLY this one section. EXACTLY 4-5 sentences. Capture the essence of who this person is at their core, the quality they carry into every room. Weave together Sun, Moon, ASC and the 2-3 tightest aspects. Make it feel like the most accurate thing anyone has ever said about them. Output only the paragraph content, no heading, no preamble. Honour the language register above without naming it explicitly."""
+Write ONLY this one section. EXACTLY 4-5 sentences. Capture the essence of who this person is at their core, the quality they carry into every room. Weave together Sun, Moon, ASC and the 2-3 tightest aspects. Make it feel like the most accurate thing anyone has ever said about them. Output only the paragraph content, no heading, no preamble. Honour the language register above without naming it explicitly.""" + (preview_teaser_instructions("purpose", chart['name']) if teasers else "")
 
     return f"""You are a professional astrologer writing a premium, deeply personal Life Purpose, Career & Business Blueprint Report. Second person. No jargon, only meaning. Every sentence must feel specific to this person. Be rich and detailed, this is a paid premium report.
 
@@ -1313,7 +1337,7 @@ def generate():
     birth_info = {"date": date_str, "time": time_str, "city": city, "country": country}
 
     # Stream the preview only — full PDF is sent after payment
-    preview_prompt = build_prompt(chart, birth_info, preview_only=True)
+    preview_prompt = build_prompt(chart, birth_info, preview_only=True, teasers=True)
     client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY",""))
 
     def stream():
@@ -1322,7 +1346,7 @@ def generate():
         buffer = ""
         with client.messages.stream(
             model="claude-haiku-4-5-20251001",
-            max_tokens=600,
+            max_tokens=1100,
             messages=[{"role":"user","content":preview_prompt}]
         ) as st:
             for text in st.text_stream:
@@ -1672,7 +1696,7 @@ def preview_thank_you():
 #  LOVE BLUEPRINT — shared helpers
 # ─────────────────────────────────────────────
 
-def build_love_prompt(chart, birth_info, preview_only=False):
+def build_love_prompt(chart, birth_info, preview_only=False, teasers=False):
     pd = chart["planets"]
     a = chart["angles"]
     hr = chart["house_rulers"]
@@ -1785,7 +1809,7 @@ CRITICAL, ADAPT LANGUAGE TO THIS CHART (sign and dominant element / triplicity):
 {chart_data}
 
 Write ONLY the "Your Love Signature" section. EXACTLY 4 to 5 sentences. No heading, no preamble.
-Open with the single most surprising or paradoxical truth this chart reveals about how {chart['name']} loves. Do NOT open with a gentle observation or a compliment. Open with something so specific to this exact chart that it could not describe anyone else, something that makes her stop and think "how did you know that". Then establish, in the same short paragraph: the core tension or paradox in how she loves, Venus sign and house as the love style, Moon sign and house as the emotional need, and the tightest Venus or Moon aspect named with its exact orb as the throughline. Tie every claim to a specific placement, aspect, and exact orb. Do not use em-dashes. Do not name the elemental register explicitly. Output only the paragraph text."""
+Open with the single most surprising or paradoxical truth this chart reveals about how {chart['name']} loves. Do NOT open with a gentle observation or a compliment. Open with something so specific to this exact chart that it could not describe anyone else, something that makes her stop and think "how did you know that". Then establish, in the same short paragraph: the core tension or paradox in how she loves, Venus sign and house as the love style, Moon sign and house as the emotional need, and the tightest Venus or Moon aspect named with its exact orb as the throughline. Tie every claim to a specific placement, aspect, and exact orb. Do not use em-dashes. Do not name the elemental register explicitly. Output only the paragraph text.""" + (preview_teaser_instructions("love", chart['name']) if teasers else "")
 
     return f"""You are writing a personalised astrology report called The Love Blueprint for {chart['name']}. This report reads their natal chart to reveal how they love, what they need, what they keep attracting, and what their chart says about the relationship patterns that have defined their life. Second person throughout.
 
@@ -2257,7 +2281,7 @@ def love_generate():
         return jsonify({"error": f"Chart calculation failed: {str(e)}"}), 500
 
     birth_info = {"date": date_str, "time": time_str, "city": city, "country": country}
-    preview_prompt = build_love_prompt(chart, birth_info, preview_only=True)
+    preview_prompt = build_love_prompt(chart, birth_info, preview_only=True, teasers=True)
     client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY",""))
 
     def stream():
@@ -2265,7 +2289,7 @@ def love_generate():
         buffer = ""
         with client.messages.stream(
             model="claude-haiku-4-5-20251001",
-            max_tokens=600,
+            max_tokens=1100,
             messages=[{"role":"user","content":preview_prompt}]
         ) as st:
             for text in st.text_stream:
@@ -2436,7 +2460,7 @@ def love_generate_after_payment():
 #  SHADOW BLUEPRINT
 # ═════════════════════════════════════════════
 
-def build_shadow_prompt(chart, birth_info, preview_only=False):
+def build_shadow_prompt(chart, birth_info, preview_only=False, teasers=False):
     pd = chart["planets"]
     a = chart["angles"]
     hr = chart["house_rulers"]
@@ -2549,7 +2573,7 @@ CRITICAL, ADAPT LANGUAGE TO THIS CHART (sign and dominant element / triplicity):
 {chart_data}
 
 Write ONLY the "Your Shadow Signature" section. EXACTLY 2 to 3 sentences. No heading, no preamble.
-Capture the essence of the shadow landscape, drawn from Pluto's sign and house, Saturn's sign and house, Chiron's sign and house, and the Moon's most challenging aspect (named with its exact orb). Plant the throughline that the wound and the gift are the same placement seen from a different angle. Make it specific enough to this exact chart that it could not describe anyone else. Tie every claim to a named placement, and name any aspect with its exact orb. Do not use em-dashes. Do not name the elemental register explicitly. Output only the paragraph text."""
+Capture the essence of the shadow landscape, drawn from Pluto's sign and house, Saturn's sign and house, Chiron's sign and house, and the Moon's most challenging aspect (named with its exact orb). Plant the throughline that the wound and the gift are the same placement seen from a different angle. Make it specific enough to this exact chart that it could not describe anyone else. Tie every claim to a named placement, and name any aspect with its exact orb. Do not use em-dashes. Do not name the elemental register explicitly. Output only the paragraph text.""" + (preview_teaser_instructions("shadow", chart['name']) if teasers else "")
 
     return f"""You are writing a premium, deeply personal shadow-work report called The Shadow Blueprint for {chart['name']}. This report reads the natal chart to reveal the unconscious patterns, the original wound, and the buried power a person carries, and hands each one back as information she can use. Second person throughout.
 
@@ -2858,7 +2882,7 @@ def shadow_generate():
         return jsonify({"error": f"Chart calculation failed: {str(e)}"}), 500
 
     birth_info = {"date": date_str, "time": time_str, "city": city, "country": country}
-    preview_prompt = build_shadow_prompt(chart, birth_info, preview_only=True)
+    preview_prompt = build_shadow_prompt(chart, birth_info, preview_only=True, teasers=True)
     client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY",""))
 
     def stream():
@@ -2866,7 +2890,7 @@ def shadow_generate():
         buffer = ""
         with client.messages.stream(
             model="claude-haiku-4-5-20251001",
-            max_tokens=600,
+            max_tokens=1100,
             messages=[{"role":"user","content":preview_prompt}]
         ) as st:
             for text in st.text_stream:

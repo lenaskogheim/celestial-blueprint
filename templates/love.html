@@ -293,6 +293,17 @@ input::placeholder { color:var(--ink-muted); font-style:italic; }
 .report-body h3::before { content:'✦'; color:var(--rose); font-style:normal; font-size:.8rem; flex-shrink:0; }
 .report-body p { font-size:1.12rem; line-height:1.9; color:var(--ink-soft); margin-bottom:1.3rem; }
 .report-body p strong { font-weight:700; color:var(--ink); }
+/* ── FREE PREVIEW: locked chapter teasers ── */
+.teaser { position:relative; margin:2.4rem 0 0; padding:1.9rem 2.2rem 1.6rem; border:1px solid var(--line-strong); border-radius:16px; background:linear-gradient(160deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015)); overflow:hidden; }
+.teaser-tag { font-family:var(--display); font-size:.7rem; letter-spacing:.28em; text-transform:uppercase; color:var(--lilac); margin-bottom:.7rem; }
+.report-body .teaser h2 { margin:0 0 1rem; font-size:1.55rem; }
+.report-body .teaser p { margin-bottom:.3rem; -webkit-mask-image:linear-gradient(180deg,#000 45%,rgba(0,0,0,0.3) 100%); mask-image:linear-gradient(180deg,#000 45%,rgba(0,0,0,0.3) 100%); }
+.teaser-ghost { margin-top:.6rem; filter:blur(2.5px); opacity:.45; }
+.teaser-ghost i { display:block; height:.62rem; margin:.7rem 0; border-radius:6px; background:linear-gradient(90deg, var(--ink-muted), rgba(255,255,255,0.05)); }
+.teaser-ghost i:nth-child(2) { width:88%; } .teaser-ghost i:nth-child(3) { width:56%; }
+.teaser-lock { display:flex; align-items:center; gap:.55rem; margin-top:1.3rem; font-family:var(--display); font-size:.74rem; letter-spacing:.22em; text-transform:uppercase; color:var(--rose); }
+.teaser-lock svg { width:14px; height:14px; flex-shrink:0; }
+@media (max-width:640px) { .teaser { padding:1.5rem 1.3rem 1.3rem; } .report-body .teaser h2 { font-size:1.3rem; } }
 .cursor { display:inline-block; width:2px; height:1em; background:var(--rose); margin-left:3px; vertical-align:middle; animation:blink 1s step-end infinite; }
 @keyframes blink { 50% { opacity:0; } }
 .message-callout { margin-top:3.5rem; padding:2.5rem 3rem; background:linear-gradient(160deg, rgba(170,49,87,0.30), rgba(30,12,30,0.9)); border:1px solid rgba(242,155,185,0.45); border-radius:16px; }
@@ -963,6 +974,10 @@ function buildReportHeader(chart, payload) {
 
 function esc(t) { return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
+var TEASER_END = '<div class="teaser-ghost" aria-hidden="true"><i></i><i></i><i></i></div>' +
+  '<div class="teaser-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>The full chapter is in your report</span></div></div>';
+function closeSpecialBlock() { return openSpecial === 'teaser' ? TEASER_END : '</div>'; }
+
 function renderReport(text) {
   try { localStorage.setItem('lb_rawText', text); } catch(e) {}
   var body = document.getElementById('reportBody');
@@ -973,8 +988,13 @@ function renderReport(text) {
     var line = lines[i].trim();
     if (line.startsWith('## ')) {
       if (inP) { html += '</p>'; inP = false; }
-      if (openSpecial) { html += '</div>'; openSpecial = null; }
+      if (openSpecial) { html += closeSpecialBlock(); openSpecial = null; }
       lastHeader = line.slice(3).trim();
+      if (!_isPaidFlow) {
+        html += '<div class="teaser"><div class="teaser-tag">&#10022; From your full report</div><h2>'+esc(lastHeader)+'</h2>';
+        openSpecial = 'teaser';
+        continue;
+      }
       var lower = lastHeader.toLowerCase();
       var isMsg = lower.indexOf('asking') >= 0;
       var isSteps = lower.indexOf('first three steps') >= 0;
@@ -996,7 +1016,7 @@ function renderReport(text) {
     }
   }
   if (inP) html += '<span class="cursor"></span></p>';
-  if (openSpecial) html += '</div>';
+  if (openSpecial) html += closeSpecialBlock();
   body.innerHTML = html;
 }
 
@@ -1022,11 +1042,13 @@ function showPaywall() {
       '<div class="section-item">How You Love: Venus</div>' +
       '<div class="section-item">What You Desire: Mars</div>' +
       '<div class="section-item">What You Need to Feel Safe: The Moon</div>' +
+      '<div class="section-item">The 5th House: Romance, Play, and How You Date</div>' +
       '<div class="section-item">The Partner You Seek: 7th House</div>' +
       '<div class="section-item">The Pattern You Keep Repeating</div>' +
       '<div class="section-item">What Happens When Love Goes Deep: 8th House</div>' +
       '<div class="section-item">Your Love Language From the Chart</div>' +
-      '<div class="section-item">What Love Is Asking of You</div>' +
+      '<div class="section-item">A Message From Your Chart</div>' +
+      '<div class="section-item">Your First Three Steps</div>' +
     '</div>' +
     '<button id="paywallBtn" class="paywall-btn" onclick="triggerPayment()">Get Your Love Blueprint &middot; &euro;27</button>' +
     '<div id="paywallError" style="display:none;color:#C04C2D;margin-top:1rem;font-weight:600;line-height:1.5;"></div>' +
@@ -1047,11 +1069,13 @@ function showEmailConfirmation() {
       '<div class="section-item">How You Love: Venus</div>' +
       '<div class="section-item">What You Desire: Mars</div>' +
       '<div class="section-item">What You Need to Feel Safe: The Moon</div>' +
+      '<div class="section-item">The 5th House: Romance, Play, and How You Date</div>' +
       '<div class="section-item">The Partner You Seek: 7th House</div>' +
       '<div class="section-item">The Pattern You Keep Repeating</div>' +
       '<div class="section-item">What Happens When Love Goes Deep: 8th House</div>' +
       '<div class="section-item">Your Love Language From the Chart</div>' +
-      '<div class="section-item">What Love Is Asking of You</div>' +
+      '<div class="section-item">A Message From Your Chart</div>' +
+      '<div class="section-item">Your First Three Steps</div>' +
     '</div>' +
     '<p class="confirm-note">Your full report will arrive as a beautifully designed PDF.</p>';
   document.getElementById('reportBody').appendChild(div);
