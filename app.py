@@ -44,7 +44,7 @@ def calculate_chart(name, year, month, day, hour, minute, lat, lng, tz_str):
     pd["South Node"] = {"sign":fs(sn.sign),"house":hn(sn.house),"position":round(sn.position,2)}
     pd["Chiron"] = {"sign":fs(s.chiron.sign),"house":hn(s.chiron.house),"position":round(s.chiron.position,2)}
 
-    pof = (s.first_house.abs_pos + s.moon.abs_pos - s.sun.abs_pos) % 360
+    pof = (s.ascendant.abs_pos + s.moon.abs_pos - s.sun.abs_pos) % 360
     pof_sign = ALL_SIGNS[int(pof//30)]
     pof_house = ws_houses.index(pof_sign)+1 if pof_sign in ws_houses else "?"
 
@@ -53,7 +53,7 @@ def calculate_chart(name, year, month, day, hour, minute, lat, lng, tz_str):
     ic_ws_house = ws_houses.index(ic.sign)+1 if ic.sign in ws_houses else "?"
 
     angles = {
-        "ASC":{"sign":fs(asc_sign),"position":round(s.first_house.position,2)},
+        "ASC":{"sign":fs(asc_sign),"position":round(s.ascendant.position,2)},
         "MC":{"sign":fs(mc.sign),"position":round(mc.position,2),"ws_house":mc_ws_house},
         "IC":{"sign":fs(ic.sign),"position":round(ic.position,2),"ws_house":ic_ws_house},
     }
