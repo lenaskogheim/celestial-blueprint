@@ -8,6 +8,9 @@ import requests
 
 app = Flask(__name__)
 
+import funnel
+app.register_blueprint(funnel.bp)
+
 # Stripe configuration
 STRIPE_PUBLISHABLE_KEY = os.environ.get("STRIPE_PUBLISHABLE_KEY", "")
 PRICE_EUR = 2700  # €27.00 in cents
@@ -21,6 +24,18 @@ RULERS = TRAD_RULERS
 HOUSE_NAMES = {"First_House":"1st","Second_House":"2nd","Third_House":"3rd","Fourth_House":"4th","Fifth_House":"5th","Sixth_House":"6th","Seventh_House":"7th","Eighth_House":"8th","Ninth_House":"9th","Tenth_House":"10th","Eleventh_House":"11th","Twelfth_House":"12th"}
 
 
+_CHART_LOCK = threading.Lock()  # the ephemeris library keeps global state; one chart at a time
+
+
+def _one_at_a_time(fn):
+    @functools.wraps(fn)
+    def wrapped(*a, **k):
+        with _CHART_LOCK:
+            return fn(*a, **k)
+    return wrapped
+
+
+@_one_at_a_time
 def calculate_chart(name, year, month, day, hour, minute, lat, lng, tz_str):
     s = AstrologicalSubjectFactory.from_birth_data(
         name=name, year=year, month=month, day=day, hour=hour, minute=minute,
@@ -1404,7 +1419,7 @@ def create_checkout_session():
             mode="payment",
             customer_email=email,
             success_url=f"{request.host_url}purpose/payment-success?session_id={{CHECKOUT_SESSION_ID}}",
-            cancel_url=f"{request.host_url}purpose?cancelled=true",
+            cancel_url=f"{request.host_url}purpose?cancelled=true{funnel.cancel_suffix(data)}",
             metadata={
                 "name": name,
                 "email": email,
@@ -1416,6 +1431,7 @@ def create_checkout_session():
                 "lng": str(data.get("lng", "")),
                 "tz": data.get("tz", "UTC"),
                 "marketingOptIn": "true" if data.get("marketingOptIn") else "false",
+                "funnel": funnel.checkout_tag(data),
             }
         )
         return jsonify({"url": session.url})
@@ -1457,6 +1473,7 @@ def payment_success():
 
         meta = session.metadata.to_dict()
         print(f"[payment-success] Verified — rendering thank you page for {meta.get('email')}")
+        funnel.track_paid("purpose", session)
         return render_template("thank_you.html",
             session_id=session_id,
             name=meta.get("name", ""),
@@ -2338,7 +2355,7 @@ def love_create_checkout_session():
             mode="payment",
             customer_email=email,
             success_url=f"{request.host_url}love/payment-success?session_id={{CHECKOUT_SESSION_ID}}",
-            cancel_url=f"{request.host_url}love?cancelled=true",
+            cancel_url=f"{request.host_url}love?cancelled=true{funnel.cancel_suffix(data)}",
             metadata={
                 "name": name,
                 "email": email,
@@ -2350,6 +2367,7 @@ def love_create_checkout_session():
                 "lng": str(data.get("lng", "")),
                 "tz": data.get("tz", "UTC"),
                 "marketingOptIn": "true" if data.get("marketingOptIn") else "false",
+                "funnel": funnel.checkout_tag(data),
                 "report": "love-blueprint",
             }
         )
@@ -2372,6 +2390,7 @@ def love_payment_success():
             return render_template("love.html",
                 auto_generate=False, chart_data="null", meta_data="null")
         meta = session.metadata.to_dict()
+        funnel.track_paid("love", session)
         return render_template("love_thank_you.html",
             session_id=session_id,
             name=meta.get("name", ""),
@@ -2939,7 +2958,7 @@ def shadow_create_checkout_session():
             mode="payment",
             customer_email=email,
             success_url=f"{request.host_url}shadow/payment-success?session_id={{CHECKOUT_SESSION_ID}}",
-            cancel_url=f"{request.host_url}shadow?cancelled=true",
+            cancel_url=f"{request.host_url}shadow?cancelled=true{funnel.cancel_suffix(data)}",
             metadata={
                 "name": name,
                 "email": email,
@@ -2951,6 +2970,7 @@ def shadow_create_checkout_session():
                 "lng": str(data.get("lng", "")),
                 "tz": data.get("tz", "UTC"),
                 "marketingOptIn": "true" if data.get("marketingOptIn") else "false",
+                "funnel": funnel.checkout_tag(data),
                 "report": "shadow-blueprint",
             }
         )
@@ -2973,6 +2993,7 @@ def shadow_payment_success():
             return render_template("shadow.html",
                 auto_generate=False, chart_data="null", meta_data="null")
         meta = session.metadata.to_dict()
+        funnel.track_paid("shadow", session)
         return render_template("shadow_thank_you.html",
             session_id=session_id,
             name=meta.get("name", ""),
