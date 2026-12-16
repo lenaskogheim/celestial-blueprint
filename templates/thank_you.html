@@ -175,7 +175,6 @@ footer {
   (function() {
     var sessionId = {{ session_id | tojson }};
     if (!sessionId) return;
-    try { localStorage.setItem('cb_paid', '1'); } catch (e) {}
     fetch('/generate-after-payment', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
