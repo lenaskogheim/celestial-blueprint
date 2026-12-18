@@ -666,7 +666,13 @@ input::placeholder { color:var(--ink-muted); font-style:italic; }
   </div>
 </div>
 
+<script src="/static/steps.js"></script>
 <script>
+/* the page must work even if the counter script is blocked */
+window.funnel = window.funnel || function () {};
+window.funnelTag = window.funnelTag || function () { return ''; };
+window.funnelSeen = window.funnelSeen || function () {};
+
 var selectedCity = null;
 var currentEmail = '';
 var rawText = '';
@@ -723,7 +729,6 @@ function tryRestoreReport() {
     var savedChart = localStorage.getItem('sb_chart');
     var savedPayload = localStorage.getItem('sb_payload');
     var savedEmail = localStorage.getItem('sb_email');
-    var isComplete = localStorage.getItem('sb_complete');
     if (savedRaw && savedChart && savedPayload) {
       var chart = JSON.parse(savedChart);
       var payload = JSON.parse(savedPayload);
@@ -734,10 +739,9 @@ function tryRestoreReport() {
       document.getElementById('loadingSection').style.display = 'none';
       document.getElementById('reportSection').style.display = 'block';
       renderReport(rawText);
-      if (isComplete === '1') {
-        var c = document.querySelector('.cursor'); if (c) c.remove();
-        showEmailConfirmation();
-      }
+      var c = document.querySelector('.cursor'); if (c) c.remove();
+      _currentPayload = payload;
+      if (localStorage.getItem('sb_paid') === '1') { showEmailConfirmation(); } else { showPaywall(); }
       return true;
     }
   } catch(e) {}
@@ -837,7 +841,7 @@ window.onload = function() {
   });
 };
 
-function showError(msg) { var el = document.getElementById('errorMsg'); el.textContent = msg; el.style.display = 'block'; }
+function showError(msg) { funnel('form_error'); var el = document.getElementById('errorMsg'); el.textContent = msg; el.style.display = 'block'; }
 
 function showLoading() {
   document.getElementById('landingPage').style.display = 'none';
@@ -884,6 +888,8 @@ function handleSubmit() {
 
 function triggerPayment() {
   if (!_currentPayload) return;
+  funnel('paywall_seen'); funnel('unlock');
+  _currentPayload.funnel = funnelTag();
   var btn = document.getElementById('paywallBtn');
   if (btn) { btn.textContent = 'Preparing checkout...'; btn.disabled = true; }
   fetch('/shadow/create-checkout-session', {
@@ -902,12 +908,15 @@ function triggerPayment() {
 }
 
 function showPaywallError(msg) {
+  funnel('checkout_error');
   var el = document.getElementById('paywallError');
   if (el) { el.textContent = msg; el.style.display = 'block'; }
   else { showError(msg); }
 }
 
 function generateReport(payload) {
+  funnel('submit');
+  try { localStorage.removeItem('sb_paid'); } catch(e) {}
   fetch('/shadow/generate', {
     method: 'POST',
     headers: {'Content-Type':'application/json'},
@@ -931,7 +940,7 @@ function generateReport(payload) {
           if (event.type === 'chart') { buildReportHeader(event.data, payload); }
           else if (event.type === 'text') {
             if (!reportStarted) { reportStarted = true; document.getElementById('loadingSection').style.display = 'none'; document.getElementById('reportSection').style.display = 'block'; }
-            streamText(event.content);
+            funnel('preview_shown'); streamText(event.content);
           }
           else if (event.type === 'done') { removeCursor(); }
         }
@@ -943,6 +952,7 @@ function generateReport(payload) {
     clearInterval(loadingInterval);
     document.getElementById('loadingSection').style.display = 'none';
     document.getElementById('landingPage').style.display = 'block';
+    funnel('preview_error');
     showError(err.message || 'Something went wrong. Please try again.');
   });
 }
@@ -1052,6 +1062,7 @@ function showPaywall() {
     '<div id="paywallError" style="display:none;color:#C04C2D;margin-top:1rem;font-weight:600;line-height:1.5;"></div>' +
     '<p class="confirm-note">Secure payment via Stripe &middot; PDF sent to <strong>' + currentEmail + '</strong></p>';
   document.getElementById('reportBody').appendChild(div);
+  funnelSeen(document.getElementById('paywallBtn'), 'paywall_seen');
 }
 
 function showEmailConfirmation() {
@@ -1081,7 +1092,7 @@ function restart() {
   try {
     localStorage.removeItem('sb_chart'); localStorage.removeItem('sb_payload');
     localStorage.removeItem('sb_email'); localStorage.removeItem('sb_rawText');
-    localStorage.removeItem('sb_complete');
+    localStorage.removeItem('sb_complete'); localStorage.removeItem('sb_paid');
   } catch(e) {}
   rawText = ''; lastHeader = ''; selectedCity = null; openSpecial = null;
   _isPaidFlow = false; _currentPayload = null;

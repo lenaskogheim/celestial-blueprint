@@ -1172,7 +1172,13 @@ var CITIES = [
   {name:'Kabul',country:'Afghanistan',lat:34.5553,lng:69.2075,tz:'Asia/Kabul'}
 ];
 </script>
+<script src="/static/steps.js"></script>
 <script>
+/* the page must work even if the counter script is blocked */
+window.funnel = window.funnel || function () {};
+window.funnelTag = window.funnelTag || function () { return ''; };
+window.funnelSeen = window.funnelSeen || function () {};
+
 
 var CITIES = [
   {name:'Oslo',country:'Norway',lat:59.9139,lng:10.7522,tz:'Europe/Oslo'},
@@ -1703,7 +1709,6 @@ function tryRestoreReport() {
     var savedChart = localStorage.getItem('cb_chart');
     var savedPayload = localStorage.getItem('cb_payload');
     var savedEmail = localStorage.getItem('cb_email');
-    var isComplete = localStorage.getItem('cb_complete');
     if (savedRaw && savedChart && savedPayload) {
       var chart = JSON.parse(savedChart);
       var payload = JSON.parse(savedPayload);
@@ -1714,10 +1719,9 @@ function tryRestoreReport() {
       document.getElementById('loadingSection').style.display = 'none';
       document.getElementById('reportSection').style.display = 'block';
       renderReport(rawText);
-      if (isComplete === '1') {
-        var c = document.querySelector('.cursor'); if (c) c.remove();
-        showEmailConfirmation();
-      }
+      var c = document.querySelector('.cursor'); if (c) c.remove();
+      _currentPayload = payload;
+      if (localStorage.getItem('cb_paid') === '1') { showEmailConfirmation(); } else { showPaywall(); }
       return true;
     }
   } catch(e) {}
@@ -1830,7 +1834,7 @@ window.onload = function() {
   });
 };
 
-function showError(msg) {
+function showError(msg) { funnel('form_error');
   var el = document.getElementById('errorMsg');
   el.textContent = msg;
   el.style.display = 'block';
@@ -1893,6 +1897,8 @@ function handleSubmit() {
 
 function triggerPayment() {
   if (!_currentPayload) return;
+  funnel('paywall_seen'); funnel('unlock');
+  _currentPayload.funnel = funnelTag();
   var btn = document.getElementById('paywallBtn');
   if (btn) { btn.textContent = 'Preparing checkout...'; btn.disabled = true; }
 
@@ -1920,12 +1926,15 @@ function triggerPayment() {
 }
 
 function showPaywallError(msg) {
+  funnel('checkout_error');
   var el = document.getElementById('paywallError');
   if (el) { el.textContent = msg; el.style.display = 'block'; }
   else { showError(msg); }
 }
 
 function generateReport(payload) {
+  funnel('submit');
+  try { localStorage.removeItem('cb_paid'); } catch(e) {}
   fetch('/generate', {
     method: 'POST',
     headers: {'Content-Type':'application/json'},
@@ -1953,7 +1962,7 @@ function generateReport(payload) {
               document.getElementById('loadingSection').style.display = 'none';
               document.getElementById('reportSection').style.display = 'block';
             }
-            streamText(event.content);
+            funnel('preview_shown'); streamText(event.content);
           }
           else if (event.type === 'done') { removeCursor(); }
         }
@@ -1965,6 +1974,7 @@ function generateReport(payload) {
     clearInterval(loadingInterval);
     document.getElementById('loadingSection').style.display = 'none';
     document.getElementById('landingPage').style.display = 'block';
+    funnel('preview_error');
     showError(err.message || 'Something went wrong. Please try again.');
   });
 }
@@ -2078,6 +2088,7 @@ function showPaywall() {
     '<button id="paywallBtn" class="paywall-btn" onclick="triggerPayment()">Get Your Full Blueprint &middot; &euro;27</button>' +
     '<p class="confirm-note">Secure payment via Stripe &middot; PDF sent to <strong>' + currentEmail + '</strong></p>';
   document.getElementById('reportBody').appendChild(div);
+  funnelSeen(document.getElementById('paywallBtn'), 'paywall_seen');
 }
 
 function showEmailConfirmation() {
@@ -2111,7 +2122,7 @@ function restart() {
     localStorage.removeItem('cb_payload');
     localStorage.removeItem('cb_email');
     localStorage.removeItem('cb_rawText');
-    localStorage.removeItem('cb_complete');
+    localStorage.removeItem('cb_complete'); localStorage.removeItem('cb_paid');
   } catch(e) {}
   rawText = ''; lastHeader = ''; selectedCity = null; openSpecial = null;
   _isPaidFlow = false; _currentPayload = null;
