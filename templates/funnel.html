@@ -21,7 +21,7 @@ h2 { font-size:1.1rem; margin-bottom:.2rem; }
 .seg a:hover { color:var(--ink); background:var(--track); }
 .seg a[aria-current] { background:var(--ink); color:var(--page); }
 a:focus-visible, button:focus-visible, input:focus-visible, .col:focus-visible { outline:2px solid var(--bar); outline-offset:2px; }
-.tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:1.25rem; }
+.tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:1.25rem; }
 .tile b { display:block; font-size:2rem; line-height:1.2; font-weight:600; }
 .tile span { color:var(--soft); font-size:.92rem; }
 .callout { background:var(--warn-bg); color:var(--warn); border-radius:12px; padding:1.1rem 1.5rem; margin-top:1.25rem; }
@@ -92,11 +92,12 @@ tr:last-child td { border-bottom:0; }
 
 {% if failed %}
 <div class="callout" role="alert"><strong>The numbers couldn't be loaded</strong>The database didn't answer. Try again in a minute. If it keeps happening, check that the setup script was run in Supabase and that FUNNEL_KEY in Render is unchanged.</div>
-{% elif not r.visits and not r.read_no_buy %}
+{% elif not r.visits and not r.read_no_buy and not r.kit_new %}
 <div class="card"><h2>No visits counted yet</h2><p class="sub">Numbers appear here as soon as someone opens one of the pages. Your own visits aren't counted in this browser.</p></div>
 {% else %}
 <div class="card tiles">
   {% for l, v, u in r.tiles %}<div class="tile"><span>{{ l }}</span><b>{{ '–' if v is none else '{:,}'.format(v) ~ u }}</b></div>{% endfor %}
+  {% if r.kit %}<div class="tile"><span>Newsletter sign-ups</span><b>{{ '{:,}'.format(r.kit_new) }}</b></div>{% endif %}
 </div>
 
 <div class="callout">
@@ -142,6 +143,20 @@ tr:last-child td { border-bottom:0; }
 </section>
 
 <section class="card"><h2>By page</h2>{{ table('Page', r.pages) }}</section>
+
+<section class="card">
+  <h2>Newsletter sign-ups from Kit</h2>
+  {% if r.kit %}
+  <p class="sub">People who ticked the newsletter box on a report page, from the report tags in Kit.</p>
+  <div class="scroll"><table>
+    <tr><th>Page</th><th>New in these {{ days }} days</th><th>On your list now</th></tr>
+    {% for x in r.pages %}<tr><td>{{ x.label }}</td><td>{{ x.kit_new }}</td><td>{{ '–' if x.kit_now is none else x.kit_now }}</td></tr>{% endfor %}
+  </table></div>
+  <p class="note" style="margin-top:.9rem">New sign-ups are counted from Kit's own records, so they include people who signed up before the visitor counter started on 18 December. "On your list now" leaves out people who have since unsubscribed.</p>
+  {% else %}
+  <p class="sub">Kit couldn't be reached just now, so the sign-ups are missing. Reload in a minute. The rest of the page is unaffected.</p>
+  {% endif %}
+</section>
 <section class="card"><h2>By device</h2>{{ table('Device', r.devices) }}</section>
 <section class="card"><h2>Where visitors came from</h2>{{ table('Source', r.sources) }}</section>
 

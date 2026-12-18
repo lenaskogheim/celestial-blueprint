@@ -36,6 +36,8 @@ TROUBLE = [("cancelled", "Came back from Stripe without paying"), ("returned", "
 CLIENT_STEPS = {s for s, _ in FUNNEL + SCROLL + TROUBLE} - {"paid"}
 BOTS = re.compile(r"bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|monitor", re.I)
 COOKIE = "funnel_owner"
+KIT_TAGS = {"love": "love-blueprint", "purpose": "purpose-blueprint", "shadow": "shadow-blueprint"}
+_kit_cache = {}
 
 bp = Blueprint("funnel", __name__)
 _pool = ThreadPoolExecutor(max_workers=2)
@@ -173,6 +175,66 @@ def build_report(rows, days, kind, today):
     }
 
 
+def _kit_get(path, params):
+    r = requests.get(f"https://api.kit.com/v4{path}", params=params, timeout=12,
+                     headers={"X-Kit-Api-Key": os.environ.get("KIT_API_KEY", ""), "Accept": "application/json"})
+    r.raise_for_status()
+    return r.json()
+
+
+def _kit_tag_count(tag_id, since):
+    """How many people got this tag on or after `since` (any status, so later unsubscribes still count)."""
+    params = {"status": "all", "tagged_after": since.isoformat(), "per_page": 1000, "slim": "true"}
+    first = _kit_get(f"/tags/{tag_id}/subscribers", {**params, "per_page": 1, "include_total_count": "true"})
+    total = first.get("total_count", (first.get("pagination") or {}).get("total_count"))
+    if isinstance(total, int):
+        return total
+    # No total in the answer: count page by page instead
+    n, after = 0, None
+    for _ in range(20):
+        page = _kit_get(f"/tags/{tag_id}/subscribers", {**params, **({"after": after} if after else {})})
+        n += len(page.get("subscribers", []))
+        pg = page.get("pagination") or {}
+        if not pg.get("has_next_page"):
+            return n
+        after = pg.get("end_cursor")
+    return n
+
+
+def kit_report(days, today):
+    """Newsletter sign-ups per report page from Kit: new in the period, and on the list now. Counts only.
+    Cached for 10 minutes. Returns None when Kit can't be asked."""
+    if not os.environ.get("KIT_API_KEY"):
+        return None
+    hit = _kit_cache.get(days)
+    if hit and (datetime.now() - hit[0]).total_seconds() < 600:
+        return hit[1]
+    try:
+        tags = {t["name"]: t for t in _kit_get("/tags", {"per_page": 1000, "include": "subscriber_count"}).get("tags", [])}
+        since = today - timedelta(days=days - 1)
+        out = {}
+        for kind, name in KIT_TAGS.items():
+            t = tags.get(name)
+            out[kind] = {"new": _kit_tag_count(t["id"], since), "now": t.get("subscriber_count")} if t else {"new": 0, "now": 0}
+        _kit_cache[days] = (datetime.now(), out)
+        return out
+    except Exception as e:
+        print(f"[funnel] Kit counts failed: {type(e).__name__}: {str(e)[:200]}")
+        return None
+
+
+def add_kit(report, kit, kind):
+    """Put the Kit numbers next to the visitor numbers."""
+    report["kit"] = kit
+    if not kit:
+        return
+    for row, k in zip(report["pages"], KINDS):
+        row["kit_new"], row["kit_now"] = kit[k]["new"], kit[k]["now"]
+    picked = [kit[k] for k in KINDS if kind in ("all", k)]
+    report["kit_new"] = sum(x["new"] for x in picked)
+    report["kit_now"] = sum(x["now"] or 0 for x in picked)
+
+
 @bp.route("/admin/funnel", methods=["GET", "POST"])
 def dashboard():
     if not _key():
@@ -193,7 +255,9 @@ def dashboard():
     ctx = {"days": days, "kind": kind, "kinds": KINDS}
     try:
         rows = _rpc("funnel_report", {"p_days": days}) or []
-        ctx["r"] = build_report(rows, days, kind, datetime.now(ZoneInfo("Europe/Madrid")).date())
+        today = datetime.now(ZoneInfo("Europe/Madrid")).date()
+        ctx["r"] = build_report(rows, days, kind, today)
+        add_kit(ctx["r"], kit_report(days, today), kind)
     except Exception as e:
         print(f"[funnel] report failed: {type(e).__name__}: {e}")
         ctx["failed"] = True
