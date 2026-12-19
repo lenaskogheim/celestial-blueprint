@@ -557,14 +557,41 @@ ASPECT COVERAGE (must be present throughout):
 Content rules: Every sentence tied to specific placements. No generic statements that could apply to anyone."""
 
 
+# Which AI writes what. Free previews stay fast and cheap; paid reports use the stronger model
+# (Lena's choice, 2026-12-19: accuracy and quality matter more than cost for what people buy).
+PREVIEW_MODEL = "claude-opus-5-5"   # Lena, 2026-12-19: Opus for everything (accuracy first)
+REPORT_MODEL = "claude-opus-5-5"
+REPORT_EFFORT = "high"
+
+
+def preview_args(max_tokens):
+    """Model settings for the streamed free previews."""
+    if PREVIEW_MODEL.startswith("claude-haiku-4-5"):
+        return {"model": PREVIEW_MODEL, "max_tokens": max_tokens}
+    # newer models think before writing; that thinking counts towards max_tokens
+    return {"model": PREVIEW_MODEL, "max_tokens": max_tokens + 16000,
+            "betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
+
+
 def generate_full_report(prompt):
     client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY",""))
-    msg = client.messages.create(
-        model="claude-haiku-4-5-20251001",
-        max_tokens=16000,
-        messages=[{"role":"user","content":prompt}]
-    )
-    return msg.content[0].text
+    with client.beta.messages.stream(
+        model=REPORT_MODEL,
+        max_tokens=64000,                       # room for thinking plus the full report
+        output_config={"effort": REPORT_EFFORT},
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",                    # if the model declines, another model finishes the request
+        messages=[{"role":"user","content":prompt}],
+    ) as st:
+        msg = st.get_final_message()
+    if msg.stop_reason == "refusal":
+        raise RuntimeError("The AI declined to write this report")
+    text = "".join(b.text for b in msg.content if b.type == "text")
+    if msg.stop_reason == "max_tokens" or not text.strip():
+        raise RuntimeError(f"Report incomplete (stop: {msg.stop_reason})")
+    u = msg.usage
+    print(f"[report] {msg.model} in={u.input_tokens} out={u.output_tokens}")
+    return text
 
 
 def clean_dashes(text):
@@ -1151,7 +1178,7 @@ def generate_pdf(html_content):
 def background_generate_and_send(email, chart, birth_info):
     """Generate full report as PDF and send email with short personal note. Runs in background thread."""
     try:
-        prompt = quiz.with_situation("purpose", build_prompt(chart, birth_info, preview_only=False), birth_info, preview=False)
+        prompt = quiz.with_situation("purpose", build_prompt(chart, birth_info, preview_only=False), birth_info, preview=False, name=chart["name"])
         report_text = generate_full_report(prompt)
         # Build PDF from styled HTML
         pdf_html = build_space_report_html("purpose", chart["name"], report_text, birth_info, chart)
@@ -1238,28 +1265,7 @@ def add_to_kit(name, email, tag_name="purpose-blueprint"):
         return False
 
 def log_customer(name, email, marketing_opt_in, date, city, country, tag_name="purpose-blueprint"):
-    """Log customer to CSV (always) and push to Kit if they opted in."""
-    import csv
-    from datetime import datetime
-
-    # Always log to CSV as a backup record
-    log_file = "customers.csv"
-    file_exists = os.path.exists(log_file)
-    try:
-        with open(log_file, "a", newline="", encoding="utf-8") as f:
-            writer = csv.writer(f)
-            if not file_exists:
-                writer.writerow(["timestamp", "name", "email", "marketing_opt_in",
-                               "birth_date", "birth_city", "birth_country"])
-            writer.writerow([
-                datetime.now().isoformat(),
-                name, email, "yes" if marketing_opt_in else "no",
-                date, city, country
-            ])
-        print(f"Logged customer: {email} (marketing: {marketing_opt_in})")
-    except Exception as e:
-        print(f"Failed to log customer: {e}")
-
+    """Push to Kit if they opted in. Birth data is not stored on the server (see the FAQ "What happens to my birth data?")."""
     # Push to Kit only if they opted in
     if marketing_opt_in:
         add_to_kit(name=name, email=email, tag_name=tag_name)
@@ -1354,16 +1360,15 @@ def generate():
     birth_info.update(quiz.pick("purpose", data))
 
     # Stream the preview only — full PDF is sent after payment
-    preview_prompt = quiz.with_situation("purpose", build_prompt(chart, birth_info, preview_only=True, teasers=True), birth_info, preview=True)
+    preview_prompt = quiz.with_situation("purpose", build_prompt(chart, birth_info, preview_only=True, teasers=True), birth_info, preview=True, name=chart["name"])
     client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY",""))
 
     def stream():
         yield f"data: {json.dumps({'type':'chart','data':chart})}\n\n"
         # Buffer text so we can clean dashes that span chunk boundaries
         buffer = ""
-        with client.messages.stream(
-            model="claude-haiku-4-5-20251001",
-            max_tokens=1100,
+        with client.beta.messages.stream(
+            **preview_args(1100),
             messages=[{"role":"user","content":preview_prompt}]
         ) as st:
             for text in st.text_stream:
@@ -1563,7 +1568,7 @@ def generate_after_payment():
     thread.start()
 
     # Stream the preview exactly like /generate
-    preview_prompt = quiz.with_situation("purpose", build_prompt(chart, birth_info, preview_only=True), birth_info, preview=True)
+    preview_prompt = quiz.with_situation("purpose", build_prompt(chart, birth_info, preview_only=True), birth_info, preview=True, name=chart["name"])
     client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY", ""))
 
     def stream():
@@ -1571,9 +1576,8 @@ def generate_after_payment():
         chart_event = dict(chart)
         yield f"data: {json.dumps({'type': 'chart', 'data': chart_event, 'payload': {'name': name, 'email': email, 'date': date_str, 'time': time_str, 'city': city, 'country': country, 'lat': lat, 'lng': lng, 'tz': tz_str}})}\n\n"
         buffer = ""
-        with client.messages.stream(
-            model="claude-haiku-4-5-20251001",
-            max_tokens=600,
+        with client.beta.messages.stream(
+            **preview_args(600),
             messages=[{"role": "user", "content": preview_prompt}]
         ) as st:
             for text in st.text_stream:
@@ -2152,7 +2156,7 @@ def build_love_pdf_html_v2(name, report_text, birth_info, chart):
 
 def background_generate_and_send_love(email, chart, birth_info):
     try:
-        prompt = quiz.with_situation("love", build_love_prompt(chart, birth_info, preview_only=False), birth_info, preview=False)
+        prompt = quiz.with_situation("love", build_love_prompt(chart, birth_info, preview_only=False), birth_info, preview=False, name=chart["name"])
         report_text = generate_full_report(prompt)
         pdf_html = build_love_pdf_html_v2(chart["name"], report_text, birth_info, chart)
         pdf_bytes = generate_pdf(pdf_html)
@@ -2190,7 +2194,7 @@ def _run_test_report(job_id, kind, d):
                                 int(d["minute"]), float(d["lat"]), float(d["lng"]), d["tz"])
         birth_info = {"date": d["date_str"], "time": d["time_str"], "city": d["city"], "country": d["country"]}
         birth_info.update(quiz.pick(kind, d))
-        report_text = clean_dashes(generate_full_report(quiz.with_situation(kind, TEST_REPORT_KINDS[kind](chart, birth_info), birth_info, preview=False)))
+        report_text = clean_dashes(generate_full_report(quiz.with_situation(kind, TEST_REPORT_KINDS[kind](chart, birth_info), birth_info, preview=False, name=chart["name"])))
         pdf = generate_pdf(build_space_report_html(kind, chart["name"], report_text, birth_info, chart))
         TEST_REPORT_JOBS[job_id] = {"status": "done", "pdf": pdf}
     except Exception as e:
@@ -2309,15 +2313,14 @@ def love_generate():
 
     birth_info = {"date": date_str, "time": time_str, "city": city, "country": country}
     birth_info.update(quiz.pick("love", data))
-    preview_prompt = quiz.with_situation("love", build_love_prompt(chart, birth_info, preview_only=True, teasers=True), birth_info, preview=True)
+    preview_prompt = quiz.with_situation("love", build_love_prompt(chart, birth_info, preview_only=True, teasers=True), birth_info, preview=True, name=chart["name"])
     client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY",""))
 
     def stream():
         yield f"data: {json.dumps({'type':'chart','data':chart})}\n\n"
         buffer = ""
-        with client.messages.stream(
-            model="claude-haiku-4-5-20251001",
-            max_tokens=1100,
+        with client.beta.messages.stream(
+            **preview_args(1100),
             messages=[{"role":"user","content":preview_prompt}]
         ) as st:
             for text in st.text_stream:
@@ -2463,16 +2466,15 @@ def love_generate_after_payment():
     )
     thread.start()
 
-    preview_prompt = quiz.with_situation("love", build_love_prompt(chart, birth_info, preview_only=True), birth_info, preview=True)
+    preview_prompt = quiz.with_situation("love", build_love_prompt(chart, birth_info, preview_only=True), birth_info, preview=True, name=chart["name"])
     client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY", ""))
 
     def stream():
         chart_event = dict(chart)
         yield f"data: {json.dumps({'type':'chart','data':chart_event,'payload':{'name':name,'email':email,'date':date_str,'time':time_str,'city':city,'country':country,'lat':lat,'lng':lng,'tz':tz_str}})}\n\n"
         buffer = ""
-        with client.messages.stream(
-            model="claude-haiku-4-5-20251001",
-            max_tokens=600,
+        with client.beta.messages.stream(
+            **preview_args(600),
             messages=[{"role":"user","content":preview_prompt}]
         ) as st:
             for text in st.text_stream:
@@ -2842,7 +2844,7 @@ def build_shadow_pdf_html(name, report_text, birth_info, chart):
 
 def background_generate_and_send_shadow(email, chart, birth_info):
     try:
-        prompt = quiz.with_situation("shadow", build_shadow_prompt(chart, birth_info, preview_only=False), birth_info, preview=False)
+        prompt = quiz.with_situation("shadow", build_shadow_prompt(chart, birth_info, preview_only=False), birth_info, preview=False, name=chart["name"])
         report_text = generate_full_report(prompt)
         pdf_html = build_space_report_html("shadow", chart["name"], report_text, birth_info, chart)
         pdf_bytes = generate_pdf(pdf_html)
@@ -2915,15 +2917,14 @@ def shadow_generate():
 
     birth_info = {"date": date_str, "time": time_str, "city": city, "country": country}
     birth_info.update(quiz.pick("shadow", data))
-    preview_prompt = quiz.with_situation("shadow", build_shadow_prompt(chart, birth_info, preview_only=True, teasers=True), birth_info, preview=True)
+    preview_prompt = quiz.with_situation("shadow", build_shadow_prompt(chart, birth_info, preview_only=True, teasers=True), birth_info, preview=True, name=chart["name"])
     client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY",""))
 
     def stream():
         yield f"data: {json.dumps({'type':'chart','data':chart})}\n\n"
         buffer = ""
-        with client.messages.stream(
-            model="claude-haiku-4-5-20251001",
-            max_tokens=1100,
+        with client.beta.messages.stream(
+            **preview_args(1100),
             messages=[{"role":"user","content":preview_prompt}]
         ) as st:
             for text in st.text_stream:
@@ -3069,16 +3070,15 @@ def shadow_generate_after_payment():
     )
     thread.start()
 
-    preview_prompt = quiz.with_situation("shadow", build_shadow_prompt(chart, birth_info, preview_only=True), birth_info, preview=True)
+    preview_prompt = quiz.with_situation("shadow", build_shadow_prompt(chart, birth_info, preview_only=True), birth_info, preview=True, name=chart["name"])
     client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY", ""))
 
     def stream():
         chart_event = dict(chart)
         yield f"data: {json.dumps({'type':'chart','data':chart_event,'payload':{'name':name,'email':email,'date':date_str,'time':time_str,'city':city,'country':country,'lat':lat,'lng':lng,'tz':tz_str}})}\n\n"
         buffer = ""
-        with client.messages.stream(
-            model="claude-haiku-4-5-20251001",
-            max_tokens=600,
+        with client.beta.messages.stream(
+            **preview_args(600),
             messages=[{"role":"user","content":preview_prompt}]
         ) as st:
             for text in st.text_stream:

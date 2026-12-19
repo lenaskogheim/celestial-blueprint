@@ -85,8 +85,43 @@ def page_options():
     return {k: [[sid, text] for sid, text, _ in v] for k, v in SITUATIONS.items()}
 
 
-def with_situation(kind, prompt, birth_info, preview):
-    """Add the quiz answers to a prompt. Returns the prompt unchanged without answers."""
+EVERYDAY_SCENES = {
+    "love": "dating apps, the text you rewrite three times before sending, waiting for a reply, the first months that feel electric, the moment it gets real, arguments about small things that are about big things, staying friends with an ex, what you tell your friends afterwards",
+    "purpose": "Sunday-evening dread, the job that looks good on LinkedIn, the side project you keep restarting, comparing yourself to people from school, the course you bought and never finished, the compliment you brush off, the moment someone asks 'so what do you do?'",
+    "shadow": "the reaction you have before you can stop it, replaying a conversation in the shower, the apology you send at 2am, the friend whose success stings, saying 'I'm fine' when you are not, the comment that ruins your whole day, the people-pleasing yes you regret",
+}
+
+
+def relatable(kind, prompt, birth_info, preview, name=""):
+    """How the text should read: plain, everyday, personal. Added to every preview and full report."""
+    name = (name or (birth_info or {}).get("name") or "").strip().split(" ")[0][:40]
+    use_name = (f'- Use her first name, {name}, naturally: once in the opening paragraph' + (' (in the first or second sentence)' if preview else '') +
+                (', and then a few times across the report, for example at the start of a new section or in the closing message' if not preview else '') +
+                '. Never more than once in the same paragraph.') if name else ""
+    return prompt + f"""
+
+HOW IT SHOULD READ (this applies to every section, and to the teasers if there are any):
+- Write so she recognises her own life. After each astrological point, show what it looks like on an ordinary day: a specific moment, habit or thought she will know from experience. Examples of the kind of everyday scenes that fit this reading: {EVERYDAY_SCENES.get(kind, "")}. Choose scenes that fit her chart; do not copy this list.
+- Plain words first, astrology second. Explain each placement in one short clause, then spend the sentences on what it means for her life. No textbook phrasing ("this placement indicates", "natives with").
+- Short sentences mixed with longer ones. Talk to her the way a wise, honest friend who knows astrology would: warm, direct, a little playful where it fits. Never harsh, mocking or shaming. Name the pattern clearly, then show the gift in it.
+- Everyday scenes are illustrations, not facts about her past. Frame them so they can be true without claiming them: "it might be the moment when...", "you probably know the feeling of...". Never invent people, events or history.
+{use_name}
+- Accuracy: only mention aspects that appear in the chart data above, between exactly those planets, with the orb exactly as listed, written like "0.23°" (never "orbs"). Never call two signs opposite, square or trine unless the data lists that aspect. If you are unsure, describe the placement without an aspect.
+- All rules above about placements, houses, aspects, orbs, sections, formatting and length still apply in full, except where the free-preview rules below say otherwise."""
+
+
+PREVIEW_VOICE = """
+
+FREE PREVIEW: THESE RULES OVERRIDE THE PARAGRAPH RULES ABOVE WHERE THEY DIFFER
+- The opening paragraph uses at most THREE placements. Do not list every aspect; pick the ones that explain her life best.
+- The opening paragraph MUST contain at least two concrete everyday moments she can picture (a place, an object, a time of day or words someone says), each one right after the placement it illustrates. A sentence like "you probably know the moment when you have typed a reply, deleted it and typed it again" counts; a sentence like "this creates tension between depth and freedom" does not.
+- Each teaser: sentence one names the placement in plain words AND what it looks like on an ordinary day. Sentence two is the open question.
+- Keep it readable for someone who knows nothing about astrology: if a sentence would only make sense to an astrologer, rewrite it."""
+
+
+def with_situation(kind, prompt, birth_info, preview, name=""):
+    """Add the voice rules and the quiz answers to a prompt."""
+    prompt = relatable(kind, prompt, birth_info, preview, name) + (PREVIEW_VOICE if preview else "")
     sid = (birth_info or {}).get("situation", "")
     details = (birth_info or {}).get("details", "")
     s = _find(kind, sid)
