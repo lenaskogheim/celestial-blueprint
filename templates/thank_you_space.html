@@ -1,0 +1,115 @@
+{#- Shared dark thank-you page. Each report sets `kind` before including this file. -#}
+{%- set T = {
+  "love": {"title": "The Love Blueprint", "crafting": "Your Love Blueprint", "paid": "lb_paid", "after": "/love/generate-after-payment",
+           "space": "#07050D", "rose": "#F29BB9", "rose_rgb": "242,155,185", "deep_rgb": "170,49,87", "lilac": "#C9A6DD", "lilac_rgb": "201,166,221",
+           "items": ["Your Love Signature", "How You Love: Venus", "What You Desire: Mars", "What You Need to Feel Safe: The Moon", "The 5th House: Romance, Play, and How You Date", "The Partner You Seek: 7th House", "The Pattern You Keep Repeating", "What Happens When Love Goes Deep: 8th House", "Your Love Language From the Chart", "A Message From Your Chart", "Your First Three Steps"]},
+  "purpose": {"title": "The Purpose Blueprint", "crafting": "Your Blueprint", "paid": "cb_paid", "after": "/generate-after-payment",
+           "space": "#07050D", "rose": "#F5B47A", "rose_rgb": "245,180,122", "deep_rgb": "181,82,44", "lilac": "#D7B8E4", "lilac_rgb": "215,184,228",
+           "items": ["Your Soul's Signature", "Your IC: Where You Come From", "Your Life Purpose", "Your Career Path & Calling", "Careers That Fit Your Chart", "Your Unique Gifts", "Your Greatest Challenges", "Your Business & Personal Brand Blueprint", "A Message From Your Chart", "Your First Three Steps"]},
+  "shadow": {"title": "The Shadow Blueprint", "crafting": "Your Shadow Blueprint", "paid": "sb_paid", "after": "/shadow/generate-after-payment",
+           "space": "#05060E", "rose": "#BBA8F5", "rose_rgb": "187,168,245", "deep_rgb": "106,76,192", "lilac": "#9FC6D9", "lilac_rgb": "159,198,217",
+           "items": ["Your Shadow Signature", "The Wound: Chiron", "The Pattern: South Node & Saturn", "The Hidden Room: The 12th House", "The Transformer: Pluto", "How Your Shadow Speaks", "The Hidden Gift", "A Message From Your Shadow", "Your Integration Practices"]},
+}[kind] -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thank You: {{ T.title }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<style>
+:root {
+  --space:{{ T.space }}; --rose:{{ T.rose }}; --lilac:{{ T.lilac }};
+  --ink:#F4EDEA; --ink-soft:rgba(240,226,232,0.82); --ink-muted:rgba(226,204,214,0.60);
+  --line:rgba(255,227,236,0.14); --line-strong:rgba(255,227,236,0.26);
+  --display:Impact,'Arial Narrow Bold','Haettenschweiler',sans-serif; --serif:'Playfair Display',Georgia,serif;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+html { background:var(--space); }
+body {
+  font-family:var(--serif); color:var(--ink); min-height:100vh; display:flex; flex-direction:column; align-items:center;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  background:
+    radial-gradient(1100px 650px at 80% -10%, rgba({{ T.deep_rgb }},0.24), transparent 60%),
+    radial-gradient(900px 600px at -10% 40%, rgba({{ T.lilac_rgb }},0.10), transparent 60%),
+    var(--space);
+}
+body::before {
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.55;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 72% 12%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 38% 62%, #fff, transparent), radial-gradient(1px 1px at 88% 48%, #fff, transparent),
+    radial-gradient(1px 1px at 22% 82%, #fff, transparent), radial-gradient(1.5px 1.5px at 58% 34%, #fff, transparent),
+    radial-gradient(1px 1px at 8% 52%, #fff, transparent), radial-gradient(1px 1px at 94% 86%, #fff, transparent),
+    radial-gradient(1px 1px at 46% 8%, #fff, transparent), radial-gradient(1.5px 1.5px at 66% 74%, #fff, transparent);
+}
+body > * { position:relative; z-index:1; }
+header { padding:3rem 1.5rem 1rem; text-align:center; }
+.logo { height:96px; width:auto; filter:invert(1); opacity:.92; }
+.hero { max-width:660px; text-align:center; padding:2rem 1.5rem 3rem; }
+.ornament { color:var(--rose); font-size:1.6rem; margin-bottom:1.2rem; text-shadow:0 0 18px rgba({{ T.rose_rgb }},0.6); }
+h1 { font-family:var(--display); font-weight:400; text-transform:uppercase; letter-spacing:.02em; line-height:1; font-size:clamp(2.6rem,7vw,4rem); color:var(--rose); margin-bottom:1.4rem; }
+.hero-sub { font-style:italic; font-size:1.2rem; line-height:1.8; color:var(--ink-soft); }
+.hero-sub strong { font-style:normal; color:var(--rose); font-weight:600; word-break:break-word; }
+.confirm-box {
+  width:min(620px, calc(100% - 2.4rem)); padding:2.6rem 2.6rem 2.2rem; border-radius:20px;
+  background:rgba(16,11,26,0.66); border:1px solid var(--line-strong);
+  box-shadow:0 30px 80px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.05);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+}
+.section-label { font-family:var(--display); font-size:.78rem; letter-spacing:.32em; text-transform:uppercase; color:var(--lilac); text-align:center; margin-bottom:1.6rem; }
+.section-item { font-size:1.05rem; line-height:1.5; color:var(--ink); padding:.8rem 0; border-bottom:1px solid var(--line); display:flex; gap:.8rem; align-items:baseline; }
+.section-item:last-child { border-bottom:none; }
+.section-item::before { content:'✦'; color:var(--rose); font-size:.75rem; flex-shrink:0; }
+.back-link { margin-top:3rem; font-family:var(--display); font-size:.8rem; letter-spacing:.28em; text-transform:uppercase; color:var(--ink-muted); text-decoration:none; }
+.back-link:hover { color:var(--rose); }
+footer { margin-top:auto; padding:3rem 2rem 2.5rem; font-family:var(--display); font-size:.72rem; letter-spacing:.3em; text-transform:uppercase; color:var(--rose); }
+@media (max-width:600px) {
+  .confirm-box { padding:2rem 1.4rem 1.6rem; }
+  .logo { height:76px; }
+  .hero-sub { font-size:1.08rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <img src="/static/luna-logo.png" alt="Luna by Lena" class="logo">
+</header>
+
+<div class="hero">
+  <div class="ornament">✦</div>
+  <h1>Thank You{% if name %}, {{ name.split()[0] }}{% endif %}</h1>
+  <p class="hero-sub">
+    {{ T.crafting }} is being crafted right now and will arrive in your inbox at
+    <strong>{{ email }}</strong> within the next 10 minutes.
+  </p>
+</div>
+
+<div class="confirm-box">
+  <div class="section-label">Your Full Report Includes</div>
+  {% for item in T["items"] %}<div class="section-item">{{ item }}</div>
+  {% endfor %}
+</div>
+
+<a href="/" class="back-link">← Back to Lunabylena.com</a>
+
+<footer>✦ Lunabylena.com ✦</footer>
+
+<script>
+  (function() {
+    var sessionId = {{ session_id | tojson }};
+    if (!sessionId) return;
+    try { localStorage.setItem({{ T.paid | tojson }}, '1'); } catch (e) {}
+    // Fire-and-forget: the server writes the report in the background and emails it
+    fetch({{ T.after | tojson }}, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({session_id: sessionId})
+    }).catch(function() {});
+  })();
+</script>
+
+</body>
+</html>

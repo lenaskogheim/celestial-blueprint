@@ -697,54 +697,54 @@ def markdown_to_html(text):
     return "\n".join(html_parts)
 
 
-def build_email_body_html(name):
-    """v2 design - bold, editorial, on-brand."""
+EMAIL_THEMES = {
+    # same colours as each report's page; texts are Lena's, unchanged from the earlier light emails
+    "love":    {"space": "#07050D", "card": "#140D1C", "rose": "#F29BB9", "deep": "#AA3157", "lilac": "#C9A6DD", "title": ('THE LOVE', 'BLUEPRINT'), "paras": ['Thank you so much for ordering your Love Blueprint. Your complete Love & Relationship report is attached as a PDF.', 'Find a quiet moment to read it somewhere you feel at ease. My hope is that it reflects something true about how you love, and perhaps puts words to things you have always sensed but never quite named.', 'I am so grateful for your trust. If the reading resonates, I would love to hear from you.']},
+    "purpose": {"space": "#07050D", "card": "#150E19", "rose": "#F5B47A", "deep": "#B5522C", "lilac": "#D7B8E4", "title": ('THE PURPOSE', 'BLUEPRINT'), "paras": ['Thank you so much for ordering your Purpose Blueprint. Your complete Life Purpose, Career & Business Blueprint report is attached as a PDF.', 'Take a moment to read it somewhere quiet where you can let it land. My hope is that it reflects something true about you, and perhaps puts words to things you have always sensed but never quite named.', 'I am so grateful for your trust and support. If the reading resonates, I would love to hear from you.']},
+    "shadow":  {"space": "#05060E", "card": "#0F0E1E", "rose": "#BBA8F5", "deep": "#6A4CC0", "lilac": "#9FC6D9", "title": ('THE SHADOW', 'BLUEPRINT'), "paras": ['Thank you so much for ordering your Shadow Blueprint. Your complete report is attached as a PDF.', 'Find a quiet, unhurried moment to read it. This report meets the parts of you that usually stay in the dark, and it does so without shame. Nothing here is a verdict. It is all information you can use.', 'I am so grateful for your trust. If the reading resonates, I would love to hear from you.']},
+}
+
+
+def build_space_email_body_html(kind, name):
+    """Dark, starry email in the report's own colours. Table layout + inline styles so mail apps keep it."""
+    import html as _h
+    t = EMAIL_THEMES[kind]
+    name = _h.escape((name or "").strip().split(" ")[0])   # first name only
+    p_style = "margin:0 0 22px;font-family:'Playfair Display',Georgia,serif;"
+    paras = "".join(f'<p style="{p_style}">{x}</p>' for x in ["Dear " + name + ","] + t["paras"])
+    stars = "&nbsp;✦&nbsp;&nbsp;·&nbsp;&nbsp;✦&nbsp;&nbsp;·&nbsp;&nbsp;✦&nbsp;"
     return f"""<!DOCTYPE html>
 <html><head>
 <meta charset="UTF-8">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
 </head>
-<body style="margin:0;padding:0;background:#EFEBEA;font-family:'Playfair Display',Georgia,serif;">
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#EFEBEA;padding:50px 20px;">
+<body style="margin:0;padding:0;background:{t['space']};font-family:'Playfair Display',Georgia,serif;" bgcolor="{t['space']}">
+<table width="100%" cellpadding="0" cellspacing="0" bgcolor="{t['space']}" style="background:{t['space']};padding:46px 16px;">
 <tr><td align="center">
-  <table width="580" cellpadding="0" cellspacing="0" style="max-width:580px;">
+  <table width="580" cellpadding="0" cellspacing="0" style="max-width:580px;width:100%;">
+
+    <tr><td style="text-align:center;padding-bottom:26px;">
+      <span style="color:{t['lilac']};font-size:14px;letter-spacing:0.3em;">{stars}</span>
+    </td></tr>
 
     <tr><td style="text-align:center;padding-bottom:30px;">
-      <span style="color:#AA3157;font-size:18px;letter-spacing:0.4em;">✦ ✦ ✦</span>
+      <div style="font-family:Impact,'Arial Narrow Bold',sans-serif;font-size:44px;letter-spacing:0.02em;line-height:0.98;color:{t['rose']};text-transform:uppercase;">{t['title'][0]}</div>
+      <div style="font-family:Impact,'Arial Narrow Bold',sans-serif;font-size:44px;letter-spacing:0.02em;line-height:0.98;color:#F4EDEA;text-transform:uppercase;">{t['title'][1]}</div>
     </td></tr>
 
-    <tr><td style="text-align:center;padding-bottom:36px;">
-      <div style="font-family:Impact,'Arial Narrow Bold',sans-serif;font-size:42px;letter-spacing:0.02em;line-height:0.95;color:#AA3157;text-transform:uppercase;">
-        CELESTIAL
-      </div>
-      <div style="font-family:Impact,'Arial Narrow Bold',sans-serif;font-size:42px;letter-spacing:0.02em;line-height:0.95;color:#C04C2D;text-transform:uppercase;">
-        BLUEPRINT
-      </div>
-    </td></tr>
-
-    <tr><td style="text-align:center;padding-bottom:36px;">
-      <div style="display:inline-block;width:80px;height:1px;background:#AA3157;"></div>
-    </td></tr>
-
-    <tr><td style="font-family:'Playfair Display',Georgia,serif;font-size:18px;line-height:1.85;color:#1E1E1E;text-align:left;padding:0 20px;">
-      <p style="margin:0 0 22px;font-family:'Playfair Display',Georgia,serif;">Dear {name},</p>
-
-      <p style="margin:0 0 22px;font-family:'Playfair Display',Georgia,serif;">Thank you so much for ordering your Celestial Blueprint. Your complete Life Purpose, Career & Business Blueprint report is attached as a PDF.</p>
-
-      <p style="margin:0 0 22px;font-family:'Playfair Display',Georgia,serif;">Take a moment to read it somewhere quiet where you can let it land. My hope is that it reflects something true about you, and perhaps puts words to things you have always sensed but never quite named.</p>
-
-      <p style="margin:0 0 22px;font-family:'Playfair Display',Georgia,serif;">I am so grateful for your trust and support. If the reading resonates, I would love to hear from you.</p>
-
+    <tr><td bgcolor="{t['card']}" style="background:{t['card']};border:1px solid {t['deep']};border-radius:18px;padding:34px 30px 30px;font-family:'Playfair Display',Georgia,serif;font-size:17px;line-height:1.85;color:#EDE4E8;text-align:left;">
+      {paras}
       <p style="margin:0 0 4px;font-family:'Playfair Display',Georgia,serif;">With warmth,</p>
-      <p style="margin:0 0 0;font-family:'Mrs Saint Delafield',cursive;font-size:32px;color:#AA3157;line-height:1;">Lena</p>
+      <p style="margin:0;font-family:'Mrs Saint Delafield',cursive;font-size:34px;color:{t['rose']};line-height:1.1;">Lena</p>
     </td></tr>
 
-    <tr><td style="padding-top:50px;text-align:center;">
-      <div style="display:inline-block;width:60px;height:1px;background:#AA3157;margin-bottom:18px;"></div>
-      <div style="color:#AA3157;font-family:Impact,'Arial Narrow Bold',sans-serif;font-size:13px;letter-spacing:0.3em;text-transform:uppercase;">
+    <tr><td style="padding-top:40px;text-align:center;">
+      <div style="color:{t['rose']};font-family:Impact,'Arial Narrow Bold',sans-serif;font-size:13px;letter-spacing:0.3em;text-transform:uppercase;">
         ✦ Lunabylena.com ✦
       </div>
-      <div style="font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:12px;color:#8A7575;margin-top:8px;">
+      <div style="font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:12px;color:#9C8E99;margin-top:8px;">
         Whole Sign houses · Swiss Ephemeris
       </div>
     </td></tr>
@@ -753,6 +753,10 @@ def build_email_body_html(name):
 </td></tr>
 </table>
 </body></html>"""
+
+
+def build_email_body_html(name):
+    return build_space_email_body_html("purpose", name)
 
 def build_pdf_html(name, report_text, birth_info, chart):
     """v2 design - bold editorial PDF, matches website."""
@@ -1185,7 +1189,11 @@ def background_generate_and_send(email, chart, birth_info):
         pdf_bytes = generate_pdf(pdf_html)
         # Build short personal email body
         email_body = build_email_body_html(chart["name"])
-        send_report_email(email, chart["name"], email_body, pdf_bytes)
+        send_report_email(
+            email, chart["name"], email_body, pdf_bytes,
+            subject=f"Your Purpose Blueprint ✦ {chart['name']}",
+            filename=f"{chart['name']}-purpose-blueprint.pdf"
+        )
     except Exception as e:
         print(f"Background generation failed: {e}")
 
@@ -1935,60 +1943,7 @@ TECHNICAL ACCURACY (do not confuse these):
 
 
 def build_love_email_body_html(name):
-    return f"""<!DOCTYPE html>
-<html><head>
-<meta charset="UTF-8">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
-</head>
-<body style="margin:0;padding:0;background:#EFEBEA;font-family:'Playfair Display',Georgia,serif;">
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#EFEBEA;padding:50px 20px;">
-<tr><td align="center">
-  <table width="580" cellpadding="0" cellspacing="0" style="max-width:580px;">
-
-    <tr><td style="text-align:center;padding-bottom:30px;">
-      <span style="color:#AA3157;font-size:18px;letter-spacing:0.4em;">✦ ✦ ✦</span>
-    </td></tr>
-
-    <tr><td style="text-align:center;padding-bottom:36px;">
-      <div style="font-family:Impact,'Arial Narrow Bold',sans-serif;font-size:42px;letter-spacing:0.02em;line-height:0.95;color:#AA3157;text-transform:uppercase;">
-        THE LOVE
-      </div>
-      <div style="font-family:Impact,'Arial Narrow Bold',sans-serif;font-size:42px;letter-spacing:0.02em;line-height:0.95;color:#C04C2D;text-transform:uppercase;">
-        BLUEPRINT
-      </div>
-    </td></tr>
-
-    <tr><td style="text-align:center;padding-bottom:36px;">
-      <div style="display:inline-block;width:80px;height:1px;background:#AA3157;"></div>
-    </td></tr>
-
-    <tr><td style="font-family:'Playfair Display',Georgia,serif;font-size:18px;line-height:1.85;color:#1E1E1E;text-align:left;padding:0 20px;">
-      <p style="margin:0 0 22px;font-family:'Playfair Display',Georgia,serif;">Dear {name},</p>
-
-      <p style="margin:0 0 22px;font-family:'Playfair Display',Georgia,serif;">Thank you so much for ordering your Love Blueprint. Your complete Love & Relationship report is attached as a PDF.</p>
-
-      <p style="margin:0 0 22px;font-family:'Playfair Display',Georgia,serif;">Find a quiet moment to read it somewhere you feel at ease. My hope is that it reflects something true about how you love, and perhaps puts words to things you have always sensed but never quite named.</p>
-
-      <p style="margin:0 0 22px;font-family:'Playfair Display',Georgia,serif;">I am so grateful for your trust. If the reading resonates, I would love to hear from you.</p>
-
-      <p style="margin:0 0 4px;font-family:'Playfair Display',Georgia,serif;">With warmth,</p>
-      <p style="margin:0 0 0;font-family:'Mrs Saint Delafield',cursive;font-size:32px;color:#AA3157;line-height:1;">Lena</p>
-    </td></tr>
-
-    <tr><td style="padding-top:50px;text-align:center;">
-      <div style="display:inline-block;width:60px;height:1px;background:#AA3157;margin-bottom:18px;"></div>
-      <div style="color:#AA3157;font-family:Impact,'Arial Narrow Bold',sans-serif;font-size:13px;letter-spacing:0.3em;text-transform:uppercase;">
-        ✦ Lunabylena.com ✦
-      </div>
-      <div style="font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:12px;color:#8A7575;margin-top:8px;">
-        Whole Sign houses · Swiss Ephemeris
-      </div>
-    </td></tr>
-
-  </table>
-</td></tr>
-</table>
-</body></html>"""
+    return build_space_email_body_html("love", name)
 
 
 def build_love_pdf_html(name, report_text, birth_info, chart):
@@ -2687,60 +2642,7 @@ SPECIFICITY (non-negotiable):
 
 
 def build_shadow_email_body_html(name):
-    return f"""<!DOCTYPE html>
-<html><head>
-<meta charset="UTF-8">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
-</head>
-<body style="margin:0;padding:0;background:#EFEBEA;font-family:'Playfair Display',Georgia,serif;">
-<table width="100%" cellpadding="0" cellspacing="0" style="background:#EFEBEA;padding:50px 20px;">
-<tr><td align="center">
-  <table width="580" cellpadding="0" cellspacing="0" style="max-width:580px;">
-
-    <tr><td style="text-align:center;padding-bottom:30px;">
-      <span style="color:#AA3157;font-size:18px;letter-spacing:0.4em;">✦ ✦ ✦</span>
-    </td></tr>
-
-    <tr><td style="text-align:center;padding-bottom:36px;">
-      <div style="font-family:Impact,'Arial Narrow Bold',sans-serif;font-size:42px;letter-spacing:0.02em;line-height:0.95;color:#AA3157;text-transform:uppercase;">
-        THE SHADOW
-      </div>
-      <div style="font-family:Impact,'Arial Narrow Bold',sans-serif;font-size:42px;letter-spacing:0.02em;line-height:0.95;color:#C04C2D;text-transform:uppercase;">
-        BLUEPRINT
-      </div>
-    </td></tr>
-
-    <tr><td style="text-align:center;padding-bottom:36px;">
-      <div style="display:inline-block;width:80px;height:1px;background:#AA3157;"></div>
-    </td></tr>
-
-    <tr><td style="font-family:'Playfair Display',Georgia,serif;font-size:18px;line-height:1.85;color:#1E1E1E;text-align:left;padding:0 20px;">
-      <p style="margin:0 0 22px;font-family:'Playfair Display',Georgia,serif;">Dear {name},</p>
-
-      <p style="margin:0 0 22px;font-family:'Playfair Display',Georgia,serif;">Thank you so much for ordering your Shadow Blueprint. Your complete report is attached as a PDF.</p>
-
-      <p style="margin:0 0 22px;font-family:'Playfair Display',Georgia,serif;">Find a quiet, unhurried moment to read it. This report meets the parts of you that usually stay in the dark, and it does so without shame. Nothing here is a verdict. It is all information you can use.</p>
-
-      <p style="margin:0 0 22px;font-family:'Playfair Display',Georgia,serif;">I am so grateful for your trust. If the reading resonates, I would love to hear from you.</p>
-
-      <p style="margin:0 0 4px;font-family:'Playfair Display',Georgia,serif;">With warmth,</p>
-      <p style="margin:0 0 0;font-family:'Mrs Saint Delafield',cursive;font-size:32px;color:#AA3157;line-height:1;">Lena</p>
-    </td></tr>
-
-    <tr><td style="padding-top:50px;text-align:center;">
-      <div style="display:inline-block;width:60px;height:1px;background:#AA3157;margin-bottom:18px;"></div>
-      <div style="color:#AA3157;font-family:Impact,'Arial Narrow Bold',sans-serif;font-size:13px;letter-spacing:0.3em;text-transform:uppercase;">
-        ✦ Lunabylena.com ✦
-      </div>
-      <div style="font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:12px;color:#8A7575;margin-top:8px;">
-        Whole Sign houses · Swiss Ephemeris
-      </div>
-    </td></tr>
-
-  </table>
-</td></tr>
-</table>
-</body></html>"""
+    return build_space_email_body_html("shadow", name)
 
 
 def build_shadow_pdf_html(name, report_text, birth_info, chart):
