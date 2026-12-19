@@ -143,6 +143,7 @@ footer {
 
 /* ── HOW IT WORKS ── */
 .how-section { padding:5rem 0 2rem; }
+.how-section .cb-intro { max-width:860px; }
 .how-steps { display:grid; grid-template-columns:repeat(3, 1fr); gap:1.5rem; max-width:1060px; margin:3.2rem auto 0; }
 .how-step {
   background:var(--glass); border:1px solid var(--line); border-radius:18px; padding:2rem 1.9rem;
@@ -153,6 +154,11 @@ footer {
 .how-text { font-style:italic; font-size:1rem; line-height:1.75; color:var(--ink-soft); }
 .how-cta { text-align:center; margin-top:2.6rem; }
 .how-cta .card-cta { align-self:center; }
+
+.scroll-hint { display:flex; flex-direction:column; align-items:center; gap:.5rem; margin:2.4rem auto 0; width:max-content; max-width:100%; text-decoration:none; color:var(--ink-muted); font-style:italic; font-size:1rem; text-align:center; }
+.scroll-hint:hover { color:var(--rose); }
+.scroll-arrow { color:var(--rose); animation:nudge 2.2s ease-in-out infinite; }
+@keyframes nudge { 0%,100% { transform:translateY(0); } 50% { transform:translateY(6px); } }
 
 /* ── CARD LINKS ── */
 .card-links { display:flex; flex-wrap:wrap; align-items:center; gap:.9rem 1.4rem; margin-top:.3rem; }
@@ -197,6 +203,7 @@ footer {
   html { scroll-behavior:auto; }
   .js .rv { opacity:1; transform:none; transition:none; }
   .card-cta, .hero-cta { transition:none; }
+  .scroll-arrow { animation:none; }
 }
 </style>
 </head>
@@ -226,8 +233,8 @@ footer {
 <section class="how-section">
     <div class="wrap">
       <div class="cb-intro scrim rv">
-        <p class="cb-heading">✦ How it works ✦</p>
-        <p class="cb-desc">Start with a free reading. If it speaks to you, go all the way through.</p>
+        <p class="cb-heading">✦ Your free birth chart reading ✦</p>
+        <p class="cb-desc">Get a personal reading written from your exact birth chart, for what you're going through right now. It's free and takes about a minute. Here's how it works:</p>
       </div>
       <div class="how-steps">
         <div class="how-step rv">
@@ -247,10 +254,14 @@ footer {
         </div>
       </div>
       <div class="how-cta rv"><a href="/reading" class="card-cta">Start your free reading →</a></div>
+      <a href="#reports" class="scroll-hint rv">
+        <span>Or read more about each report first</span>
+        <svg class="scroll-arrow" aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15"/><path d="M6 13l6 6 6-6"/></svg>
+      </a>
     </div>
   </section>
 
-  <section class="cb-section">
+  <section class="cb-section" id="reports">
   <div class="wrap">
     <div class="cb-intro scrim rv">
       <p class="cb-heading">✦ Celestial Blueprints ✦</p>
