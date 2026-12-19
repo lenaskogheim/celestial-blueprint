@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lunabylena: Astrology Reports</title>
-<meta name="description" content="Personalised astrology reports by Lunabylena. Life Purpose, Career & Personal Brand blueprints based on your birth chart.">
+<meta name="description" content="Get a free reading from your exact birth chart, then go deeper with the Love, Purpose and Shadow Blueprints by Luna by Lena.">
 <meta name="theme-color" content="#07050D">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
 <style>
 :root {
   --space:#06050C;
@@ -130,6 +130,49 @@ footer {
   font-family:var(--display); font-size:.72rem; letter-spacing:.3em; text-transform:uppercase; color:var(--rose);
 }
 
+/* ── HERO BUTTON ── */
+.hero-cta-wrap { margin-top:2.6rem; display:flex; flex-direction:column; align-items:center; gap:.9rem; }
+.hero-cta {
+  display:inline-block; padding:1.15rem 2.6rem; background:var(--terra); color:var(--cream);
+  font-family:var(--display); font-size:.95rem; letter-spacing:.22em; text-transform:uppercase; text-decoration:none;
+  border:1px solid rgba(255,220,200,0.25); border-radius:999px; box-shadow:0 14px 40px rgba(192,76,45,0.4);
+  transition:background-color .16s ease-out, transform .16s ease-out, box-shadow .16s ease-out;
+}
+.hero-cta:hover { background:var(--rose-deep); transform:translateY(-2px); box-shadow:0 18px 44px rgba(170,49,87,0.45); }
+.hero-note { font-style:italic; font-size:.95rem; color:var(--ink-muted); }
+
+/* ── HOW IT WORKS ── */
+.how-section { padding:5rem 0 2rem; }
+.how-steps { display:grid; grid-template-columns:repeat(3, 1fr); gap:1.5rem; max-width:1060px; margin:3.2rem auto 0; }
+.how-step {
+  background:var(--glass); border:1px solid var(--line); border-radius:18px; padding:2rem 1.9rem;
+  -webkit-backdrop-filter:blur(14px) saturate(120%); backdrop-filter:blur(14px) saturate(120%);
+}
+.how-num { font-family:var(--display); font-size:2.4rem; line-height:1; color:var(--terra-bright); margin-bottom:1rem; }
+.how-title { font-family:var(--display); font-size:1.15rem; letter-spacing:.08em; text-transform:uppercase; color:var(--rose); margin-bottom:.7rem; }
+.how-text { font-style:italic; font-size:1rem; line-height:1.75; color:var(--ink-soft); }
+.how-cta { text-align:center; margin-top:2.6rem; }
+.how-cta .card-cta { align-self:center; }
+
+/* ── CARD LINKS ── */
+.card-links { display:flex; flex-wrap:wrap; align-items:center; gap:.9rem 1.4rem; margin-top:.3rem; }
+.card-links .card-cta { margin-top:0; }
+.card-more { font-family:var(--display); font-size:.74rem; letter-spacing:.2em; text-transform:uppercase; color:var(--ink-muted); text-decoration:none; border-bottom:1px solid var(--line-strong); padding-bottom:2px; }
+.card-more:hover { color:var(--rose); border-bottom-color:var(--rose); }
+
+/* ── ABOUT LENA ── */
+.about-section { padding:1rem 0 4rem; }
+.about-card {
+  display:grid; grid-template-columns:minmax(0, 0.9fr) minmax(0, 1.1fr); gap:2.8rem; align-items:center;
+  max-width:1000px; margin:0 auto; background:var(--glass); border:1px solid var(--line); border-radius:22px; padding:2.4rem;
+  -webkit-backdrop-filter:blur(14px) saturate(120%); backdrop-filter:blur(14px) saturate(120%); box-shadow:0 30px 80px rgba(0,0,0,0.35);
+}
+.about-photo { width:100%; aspect-ratio:1 / 1.05; object-fit:cover; object-position:45% top; border-radius:16px; display:block; box-shadow:0 24px 60px rgba(0,0,0,0.45); }
+.about-eyebrow { font-family:var(--display); font-size:.74rem; letter-spacing:.3em; text-transform:uppercase; color:var(--lilac); margin-bottom:1rem; display:block; }
+.about-text p { font-size:1.06rem; line-height:1.85; color:var(--ink-soft); margin-bottom:1.1rem; }
+.about-text p.lead { font-family:var(--display); font-size:clamp(1.6rem, 3vw, 2.1rem); line-height:1.05; letter-spacing:.02em; text-transform:uppercase; color:var(--rose); }
+.about-sign { font-family:'Mrs Saint Delafield', cursive; font-size:3rem; line-height:1; color:var(--rose); margin-top:.4rem; }
+
 /* ── RESPONSIVE ── */
 @media (max-width:760px) {
   .wrap { padding:0 1.15rem; }
@@ -142,10 +185,18 @@ footer {
   .cb-heading { font-size:1.3rem; letter-spacing:.1em; }
   .report-card { padding:2rem 1.5rem; }
   .recode-section { padding:4.5rem 0 4rem; }
+  .how-section { padding:3.5rem 0 1rem; }
+  .how-steps { grid-template-columns:1fr; gap:1rem; margin-top:2.2rem; }
+  .how-step { padding:1.6rem 1.4rem; }
+  .about-section { padding:0 0 3rem; }
+  .about-card { grid-template-columns:1fr; gap:1.8rem; padding:1.4rem; }
+  .about-photo { aspect-ratio:4 / 3.4; }
+  .hero-cta { padding:1.05rem 2rem; font-size:.86rem; }
+}
 @media (prefers-reduced-motion:reduce) {
   html { scroll-behavior:auto; }
   .js .rv { opacity:1; transform:none; transition:none; }
-  .card-cta { transition:none; }
+  .card-cta, .hero-cta { transition:none; }
 }
 </style>
 </head>
@@ -165,10 +216,41 @@ footer {
       <span class="h2">trying to become.</span>
     </h1>
     <p class="hero-body">Luna by Lena helps you remember that through astrology, identity work,<br> and the science of how we actually create our reality.</p>
+      <div class="hero-cta-wrap">
+        <a href="/reading" class="hero-cta">Get your free reading</a>
+        <span class="hero-note">From your exact birth chart · Takes about a minute</span>
+      </div>
   </div>
 </section>
 
-<section class="cb-section">
+<section class="how-section">
+    <div class="wrap">
+      <div class="cb-intro scrim rv">
+        <p class="cb-heading">✦ How it works ✦</p>
+        <p class="cb-desc">Start with a free reading. If it speaks to you, go all the way through.</p>
+      </div>
+      <div class="how-steps">
+        <div class="how-step rv">
+          <div class="how-num">01</div>
+          <div class="how-title">Choose your focus</div>
+          <p class="how-text">Love, purpose or shadow, and the situation you're in right now. Three short questions.</p>
+        </div>
+        <div class="how-step rv">
+          <div class="how-num">02</div>
+          <div class="how-title">Get your free reading</div>
+          <p class="how-text">Add your birth details and your reading is written from your exact chart, for what you're going through. Not your Sun sign.</p>
+        </div>
+        <div class="how-step rv">
+          <div class="how-num">03</div>
+          <div class="how-title">Go deeper</div>
+          <p class="how-text">If it resonates, unlock the full report. It arrives in your inbox as a beautiful PDF within 10 minutes.</p>
+        </div>
+      </div>
+      <div class="how-cta rv"><a href="/reading" class="card-cta">Start your free reading →</a></div>
+    </div>
+  </section>
+
+  <section class="cb-section">
   <div class="wrap">
     <div class="cb-intro scrim rv">
       <p class="cb-heading">✦ Celestial Blueprints ✦</p>
@@ -186,7 +268,7 @@ footer {
           </div>
           <p class="card-desc">Life Purpose, Career &amp; Personal Brand. A deep-dive into who you are, what you&rsquo;re here to do, and how to build a life and business that fits your soul.</p>
           <span class="card-price">€27</span>
-          <a href="/purpose" class="card-cta">Get your blueprint →</a>
+          <div class="card-links"><a href="/reading?focus=purpose" class="card-cta">Start free reading →</a><a href="/purpose" class="card-more">See what's inside</a></div>
         </div>
       </div>
 
@@ -199,7 +281,7 @@ footer {
           </div>
           <p class="card-desc">How you love, what you need, what you keep attracting, and what your chart says about the relationship patterns that have defined your life.</p>
           <span class="card-price">€27</span>
-          <a href="/love" class="card-cta">Get your blueprint →</a>
+          <div class="card-links"><a href="/reading?focus=love" class="card-cta">Start free reading →</a><a href="/love" class="card-more">See what's inside</a></div>
         </div>
       </div>
 
@@ -212,7 +294,7 @@ footer {
           </div>
           <p class="card-desc">Your original wound, the patterns you keep repeating, and the power buried underneath them. The parts of you that stay in the dark, read from your chart, without shame.</p>
           <span class="card-price">€27</span>
-          <a href="/shadow" class="card-cta">Get your blueprint →</a>
+          <div class="card-links"><a href="/reading?focus=shadow" class="card-cta">Start free reading →</a><a href="/shadow" class="card-more">See what's inside</a></div>
         </div>
       </div>
 
@@ -238,6 +320,22 @@ footer {
     </div>
   </div>
 </section>
+
+  <section class="about-section">
+    <div class="wrap">
+      <div class="about-card rv">
+        <img src="/static/lena.jpg" alt="Lena, founder of Luna by Lena" class="about-photo" loading="lazy">
+        <div class="about-text">
+          <span class="about-eyebrow">A note from Lena</span>
+          <p class="lead">Hi, I'm Lena.</p>
+          <p>For years I did everything right on paper. I read the books, did the inner work, said the right things. And I still kept repeating the same patterns, in love and in work, without the words for why.</p>
+          <p>What changed it was reading my own chart properly. Not my Sun sign, the full chart. For the first time I could see what was running the pattern, and what I was actually here to build.</p>
+          <p>That's what every reading here is made for. Not another thing to fix about yourself. Your own map, read properly, and handed back to you.</p>
+          <div class="about-sign">Lena</div>
+        </div>
+      </div>
+    </div>
+  </section>
 
 <footer>✦ Lunabylena.com ✦</footer>
 

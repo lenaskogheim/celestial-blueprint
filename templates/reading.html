@@ -741,7 +741,24 @@ function restart() {
   try { ['chart','payload','email','rawText','complete','paid'].forEach(function (x) { localStorage.removeItem(KINDS[kind].pre + x); }); localStorage.removeItem('rd_kind'); } catch (e) {}
   location.href = '/reading';
 }
-window.addEventListener('DOMContentLoaded', tryRestore);
+/* ── arriving from the homepage with a report chosen: /reading?focus=love ── */
+function startFromHome() {
+  try {
+    var f = new URLSearchParams(location.search).get('focus');
+    if (!(f in KINDS)) return false;
+    var pre = KINDS[f].pre;
+    if (localStorage.getItem(pre + 'rawText') && localStorage.getItem(pre + 'payload')) {   // already has this reading: show it
+      history.replaceState(null, '', '/reading?k=' + f);
+      if (tryRestore()) return true;
+    }
+    history.replaceState({ v:'quiz' }, '', '/reading');
+    var opt = document.querySelector('#step1 .opt[data-kind="' + f + '"]');
+    kind = f; situation = null; pick($('step1'), opt); buildSituations(); $('next1').disabled = false;
+    funnel('q_focus'); funnel('q_' + f); go(2);
+    return true;
+  } catch (e) { return false; }
+}
+window.addEventListener('DOMContentLoaded', function () { if (!startFromHome()) tryRestore(); });
 </script>
 </body>
 </html>
