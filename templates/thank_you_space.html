@@ -62,7 +62,10 @@ h1 { font-family:var(--display); font-weight:400; text-transform:uppercase; lett
 .section-item { font-size:1.05rem; line-height:1.5; color:var(--ink); padding:.8rem 0; border-bottom:1px solid var(--line); display:flex; gap:.8rem; align-items:baseline; }
 .section-item:last-child { border-bottom:none; }
 .section-item::before { content:'✦'; color:var(--rose); font-size:.75rem; flex-shrink:0; }
-.back-link { margin-top:3rem; font-family:var(--display); font-size:.8rem; letter-spacing:.28em; text-transform:uppercase; color:var(--ink-muted); text-decoration:none; }
+.help-note { max-width:520px; margin:2.6rem 1.5rem 0; text-align:center; font-style:italic; font-size:.98rem; line-height:1.75; color:var(--ink-muted); }
+.help-note a { color:var(--rose); font-style:normal; text-decoration:none; border-bottom:1px solid rgba({{ T.rose_rgb }},0.45); }
+.help-note a:hover { border-bottom-color:var(--rose); }
+.back-link { margin-top:2.2rem; font-family:var(--display); font-size:.8rem; letter-spacing:.28em; text-transform:uppercase; color:var(--ink-muted); text-decoration:none; }
 .back-link:hover { color:var(--rose); }
 footer { margin-top:auto; padding:3rem 2rem 2.5rem; font-family:var(--display); font-size:.72rem; letter-spacing:.3em; text-transform:uppercase; color:var(--rose); }
 @media (max-width:600px) {
@@ -92,6 +95,11 @@ footer { margin-top:auto; padding:3rem 2rem 2.5rem; font-family:var(--display); 
   {% for item in T["items"] %}<div class="section-item">{{ item }}</div>
   {% endfor %}
 </div>
+
+<p class="help-note">
+  Nothing in your inbox after 10 minutes, or something not working? Check your spam folder, then write to me at
+  <a href="mailto:hello@lunabylena.com">hello@lunabylena.com</a> and I'll sort it out.
+</p>
 
 <a href="/" class="back-link">← Back to Lunabylena.com</a>
 
