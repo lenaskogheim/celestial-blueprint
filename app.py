@@ -9,6 +9,7 @@ import requests
 app = Flask(__name__)
 
 import funnel
+import quiz
 app.register_blueprint(funnel.bp)
 
 # Stripe configuration
@@ -1150,7 +1151,7 @@ def generate_pdf(html_content):
 def background_generate_and_send(email, chart, birth_info):
     """Generate full report as PDF and send email with short personal note. Runs in background thread."""
     try:
-        prompt = build_prompt(chart, birth_info, preview_only=False)
+        prompt = quiz.with_situation("purpose", build_prompt(chart, birth_info, preview_only=False), birth_info, preview=False)
         report_text = generate_full_report(prompt)
         # Build PDF from styled HTML
         pdf_html = build_space_report_html("purpose", chart["name"], report_text, birth_info, chart)
@@ -1350,9 +1351,10 @@ def generate():
         return jsonify({"error": f"Chart calculation failed: {str(e)}"}), 500
 
     birth_info = {"date": date_str, "time": time_str, "city": city, "country": country}
+    birth_info.update(quiz.pick("purpose", data))
 
     # Stream the preview only — full PDF is sent after payment
-    preview_prompt = build_prompt(chart, birth_info, preview_only=True, teasers=True)
+    preview_prompt = quiz.with_situation("purpose", build_prompt(chart, birth_info, preview_only=True, teasers=True), birth_info, preview=True)
     client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY",""))
 
     def stream():
@@ -1419,7 +1421,7 @@ def create_checkout_session():
             mode="payment",
             customer_email=email,
             success_url=f"{request.host_url}purpose/payment-success?session_id={{CHECKOUT_SESSION_ID}}",
-            cancel_url=f"{request.host_url}purpose?cancelled=true{funnel.cancel_suffix(data)}",
+            cancel_url=f"{request.host_url}{quiz.back_path(data, 'purpose')}cancelled=true{funnel.cancel_suffix(data)}",
             metadata={
                 "name": name,
                 "email": email,
@@ -1432,6 +1434,7 @@ def create_checkout_session():
                 "tz": data.get("tz", "UTC"),
                 "marketingOptIn": "true" if data.get("marketingOptIn") else "false",
                 "funnel": funnel.checkout_tag(data),
+                **quiz.meta("purpose", data),
             }
         )
         return jsonify({"url": session.url})
@@ -1546,6 +1549,7 @@ def generate_after_payment():
         return jsonify({"error": f"Chart calculation failed: {e}"}), 500
 
     birth_info = {"date": date_str, "time": time_str, "city": city, "country": country}
+    birth_info.update(quiz.pick("purpose", meta))
 
     log_customer(name=name, email=email, marketing_opt_in=marketing_opt_in,
                 date=date_str, city=city, country=country)
@@ -1559,7 +1563,7 @@ def generate_after_payment():
     thread.start()
 
     # Stream the preview exactly like /generate
-    preview_prompt = build_prompt(chart, birth_info, preview_only=True)
+    preview_prompt = quiz.with_situation("purpose", build_prompt(chart, birth_info, preview_only=True), birth_info, preview=True)
     client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY", ""))
 
     def stream():
@@ -2148,7 +2152,7 @@ def build_love_pdf_html_v2(name, report_text, birth_info, chart):
 
 def background_generate_and_send_love(email, chart, birth_info):
     try:
-        prompt = build_love_prompt(chart, birth_info, preview_only=False)
+        prompt = quiz.with_situation("love", build_love_prompt(chart, birth_info, preview_only=False), birth_info, preview=False)
         report_text = generate_full_report(prompt)
         pdf_html = build_love_pdf_html_v2(chart["name"], report_text, birth_info, chart)
         pdf_bytes = generate_pdf(pdf_html)
@@ -2185,7 +2189,8 @@ def _run_test_report(job_id, kind, d):
         chart = calculate_chart(d["name"], int(d["year"]), int(d["month"]), int(d["day"]), int(d["hour"]),
                                 int(d["minute"]), float(d["lat"]), float(d["lng"]), d["tz"])
         birth_info = {"date": d["date_str"], "time": d["time_str"], "city": d["city"], "country": d["country"]}
-        report_text = clean_dashes(generate_full_report(TEST_REPORT_KINDS[kind](chart, birth_info)))
+        birth_info.update(quiz.pick(kind, d))
+        report_text = clean_dashes(generate_full_report(quiz.with_situation(kind, TEST_REPORT_KINDS[kind](chart, birth_info), birth_info, preview=False)))
         pdf = generate_pdf(build_space_report_html(kind, chart["name"], report_text, birth_info, chart))
         TEST_REPORT_JOBS[job_id] = {"status": "done", "pdf": pdf}
     except Exception as e:
@@ -2244,6 +2249,11 @@ def identity_recode_old():
     return render_template("identity_recode_v2.html")
 
 
+@app.route("/reading")
+def reading():
+    return render_template("reading.html", situations=quiz.page_options())
+
+
 @app.route("/love")
 def love():
     return render_template("love.html",
@@ -2298,7 +2308,8 @@ def love_generate():
         return jsonify({"error": f"Chart calculation failed: {str(e)}"}), 500
 
     birth_info = {"date": date_str, "time": time_str, "city": city, "country": country}
-    preview_prompt = build_love_prompt(chart, birth_info, preview_only=True, teasers=True)
+    birth_info.update(quiz.pick("love", data))
+    preview_prompt = quiz.with_situation("love", build_love_prompt(chart, birth_info, preview_only=True, teasers=True), birth_info, preview=True)
     client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY",""))
 
     def stream():
@@ -2355,7 +2366,7 @@ def love_create_checkout_session():
             mode="payment",
             customer_email=email,
             success_url=f"{request.host_url}love/payment-success?session_id={{CHECKOUT_SESSION_ID}}",
-            cancel_url=f"{request.host_url}love?cancelled=true{funnel.cancel_suffix(data)}",
+            cancel_url=f"{request.host_url}{quiz.back_path(data, 'love')}cancelled=true{funnel.cancel_suffix(data)}",
             metadata={
                 "name": name,
                 "email": email,
@@ -2369,6 +2380,7 @@ def love_create_checkout_session():
                 "marketingOptIn": "true" if data.get("marketingOptIn") else "false",
                 "funnel": funnel.checkout_tag(data),
                 "report": "love-blueprint",
+                **quiz.meta("love", data),
             }
         )
         return jsonify({"url": session.url})
@@ -2440,6 +2452,7 @@ def love_generate_after_payment():
         return jsonify({"error": f"Chart calculation failed: {e}"}), 500
 
     birth_info = {"date": date_str, "time": time_str, "city": city, "country": country}
+    birth_info.update(quiz.pick("love", meta))
     log_customer(name=name, email=email, marketing_opt_in=marketing_opt_in,
                 date=date_str, city=city, country=country, tag_name="love-blueprint")
 
@@ -2450,7 +2463,7 @@ def love_generate_after_payment():
     )
     thread.start()
 
-    preview_prompt = build_love_prompt(chart, birth_info, preview_only=True)
+    preview_prompt = quiz.with_situation("love", build_love_prompt(chart, birth_info, preview_only=True), birth_info, preview=True)
     client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY", ""))
 
     def stream():
@@ -2829,7 +2842,7 @@ def build_shadow_pdf_html(name, report_text, birth_info, chart):
 
 def background_generate_and_send_shadow(email, chart, birth_info):
     try:
-        prompt = build_shadow_prompt(chart, birth_info, preview_only=False)
+        prompt = quiz.with_situation("shadow", build_shadow_prompt(chart, birth_info, preview_only=False), birth_info, preview=False)
         report_text = generate_full_report(prompt)
         pdf_html = build_space_report_html("shadow", chart["name"], report_text, birth_info, chart)
         pdf_bytes = generate_pdf(pdf_html)
@@ -2901,7 +2914,8 @@ def shadow_generate():
         return jsonify({"error": f"Chart calculation failed: {str(e)}"}), 500
 
     birth_info = {"date": date_str, "time": time_str, "city": city, "country": country}
-    preview_prompt = build_shadow_prompt(chart, birth_info, preview_only=True, teasers=True)
+    birth_info.update(quiz.pick("shadow", data))
+    preview_prompt = quiz.with_situation("shadow", build_shadow_prompt(chart, birth_info, preview_only=True, teasers=True), birth_info, preview=True)
     client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY",""))
 
     def stream():
@@ -2958,7 +2972,7 @@ def shadow_create_checkout_session():
             mode="payment",
             customer_email=email,
             success_url=f"{request.host_url}shadow/payment-success?session_id={{CHECKOUT_SESSION_ID}}",
-            cancel_url=f"{request.host_url}shadow?cancelled=true{funnel.cancel_suffix(data)}",
+            cancel_url=f"{request.host_url}{quiz.back_path(data, 'shadow')}cancelled=true{funnel.cancel_suffix(data)}",
             metadata={
                 "name": name,
                 "email": email,
@@ -2972,6 +2986,7 @@ def shadow_create_checkout_session():
                 "marketingOptIn": "true" if data.get("marketingOptIn") else "false",
                 "funnel": funnel.checkout_tag(data),
                 "report": "shadow-blueprint",
+                **quiz.meta("shadow", data),
             }
         )
         return jsonify({"url": session.url})
@@ -3043,6 +3058,7 @@ def shadow_generate_after_payment():
         return jsonify({"error": f"Chart calculation failed: {e}"}), 500
 
     birth_info = {"date": date_str, "time": time_str, "city": city, "country": country}
+    birth_info.update(quiz.pick("shadow", meta))
     log_customer(name=name, email=email, marketing_opt_in=marketing_opt_in,
                 date=date_str, city=city, country=country, tag_name="shadow-blueprint")
 
@@ -3053,7 +3069,7 @@ def shadow_generate_after_payment():
     )
     thread.start()
 
-    preview_prompt = build_shadow_prompt(chart, birth_info, preview_only=True)
+    preview_prompt = quiz.with_situation("shadow", build_shadow_prompt(chart, birth_info, preview_only=True), birth_info, preview=True)
     client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY", ""))
 
     def stream():

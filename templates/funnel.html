@@ -97,7 +97,7 @@ tr:last-child td { border-bottom:0; }
 {% else %}
 <div class="card tiles">
   {% for l, v, u in r.tiles %}<div class="tile"><span>{{ l }}</span><b>{{ '–' if v is none else '{:,}'.format(v) ~ u }}</b></div>{% endfor %}
-  {% if r.kit %}<div class="tile"><span>Newsletter sign-ups</span><b>{{ '{:,}'.format(r.kit_new) }}</b></div>{% endif %}
+  {% if r.kit and kind != 'reading' %}<div class="tile"><span>Newsletter sign-ups</span><b>{{ '{:,}'.format(r.kit_new) }}</b></div>{% endif %}
 </div>
 
 <div class="callout">
@@ -121,8 +121,8 @@ tr:last-child td { border-bottom:0; }
 
 <div class="two">
   <section class="card">
-    <h2>How far down the page they read</h2>
-    <p class="sub">Share of visits that spent at least a second on each section.</p>
+    <h2>{{ r.scroll_title }}</h2>
+    <p class="sub">{{ r.scroll_sub }}</p>
     <div style="margin-top:.7rem">{% for s in r.scroll %}<div class="meter"><span>{{ s.label }}</span><div class="track"><i style="width:{{ s.pct }}%"></i></div><span class="r">{{ s.pct }}%</span></div>{% endfor %}</div>
   </section>
   <section class="card">
@@ -150,9 +150,9 @@ tr:last-child td { border-bottom:0; }
   <p class="sub">People who ticked the newsletter box on a report page, from the report tags in Kit.</p>
   <div class="scroll"><table>
     <tr><th>Page</th><th>New in these {{ days }} days</th><th>On your list now</th></tr>
-    {% for x in r.pages %}<tr><td>{{ x.label }}</td><td>{{ x.kit_new }}</td><td>{{ '–' if x.kit_now is none else x.kit_now }}</td></tr>{% endfor %}
+    {% for x in r.pages if x.kit_new is defined %}<tr><td>{{ x.label }}</td><td>{{ x.kit_new }}</td><td>{{ '–' if x.kit_now is none else x.kit_now }}</td></tr>{% endfor %}
   </table></div>
-  <p class="note" style="margin-top:.9rem">New sign-ups are counted from Kit's own records, so they include people who signed up before the visitor counter started on 18 December. "On your list now" leaves out people who have since unsubscribed.</p>
+  <p class="note" style="margin-top:.9rem">New sign-ups are counted from Kit's own records, so they include people who signed up before the visitor counter started on 18 December. "On your list now" leaves out people who have since unsubscribed. Sign-ups from the quiz are counted under the report they chose.</p>
   {% else %}
   <p class="sub">Kit couldn't be reached just now, so the sign-ups are missing. Reload in a minute. The rest of the page is unaffected.</p>
   {% endif %}

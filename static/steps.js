@@ -2,7 +2,7 @@
    The visit id is random and only lives while the page is open. */
 (function () {
   var kind = location.pathname.replace(/\//g, '');
-  if (['love', 'purpose', 'shadow'].indexOf(kind) < 0) { window.funnel = function () {}; window.funnelTag = function () { return ''; }; return; }
+  if (['love', 'purpose', 'shadow', 'reading'].indexOf(kind) < 0) { window.funnel = function () {}; window.funnelTag = function () { return ''; }; return; }
   var q = new URLSearchParams(location.search);
   var fv = q.get('fv') || '';
   var id = /^[a-f0-9]{24}$/.test(fv) ? fv : Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(12)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');

@@ -17,7 +17,7 @@ from flask import Blueprint, request, render_template, redirect, make_response
 SUPABASE_URL = os.environ.get("FUNNEL_SUPABASE_URL", "https://nbeoszmgepjfibyeusqr.supabase.co").rstrip("/")
 SUPABASE_ANON = os.environ.get("FUNNEL_SUPABASE_ANON_KEY", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5iZW9zem1nZXBqZmlieWV1c3FyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAyMzA4MTYsImV4cCI6MjA5NTgwNjgxNn0.sd81C-b1IrwsX48F3ayOGYrhP4wGt7ppVle1wYkuvAc")
 
-KINDS = {"love": "Love", "purpose": "Purpose", "shadow": "Shadow"}
+KINDS = {"love": "Love", "purpose": "Purpose", "shadow": "Shadow", "reading": "Quiz"}
 FUNNEL = [
     ("visit", "Opened the page"),
     ("form_view", "Reached the form"),
@@ -33,7 +33,22 @@ SCROLL = [("example", "Real example"), ("inside", "What's inside"), ("price", "P
 TROUBLE = [("cancelled", "Came back from Stripe without paying"), ("returned", "Came back later to a saved preview"),
            ("form_error", "Got an error message in the form"), ("preview_error", "Preview failed to load"),
            ("checkout_error", "Checkout failed to open")]
-CLIENT_STEPS = {s for s, _ in FUNNEL + SCROLL + TROUBLE} - {"paid"}
+# The quiz at /reading has its own journey: three questions before the birth details
+QUIZ_FUNNEL = [
+    ("visit", "Opened the quiz"),
+    ("q_focus", "Chose Love, Purpose or Shadow"),
+    ("q_situation", "Picked their situation"),
+    ("q_details", "Reached the birth details"),
+    ("form_start", "Started filling them in"),
+    ("submit", "Asked for the preview"),
+    ("preview_shown", "Saw the preview"),
+    ("paywall_seen", "Reached the buy button"),
+    ("unlock", "Clicked buy"),
+    ("paid", "Paid"),
+]
+QUIZ_CHOICES = [("q_love", "Chose Love"), ("q_purpose", "Chose Purpose"), ("q_shadow", "Chose Shadow"),
+                ("q_wrote", "Wrote in their own words")]
+CLIENT_STEPS = {s for s, _ in FUNNEL + SCROLL + TROUBLE + QUIZ_FUNNEL + QUIZ_CHOICES} - {"paid"}
 BOTS = re.compile(r"bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|monitor", re.I)
 COOKIE = "funnel_owner"
 KIT_TAGS = {"love": "love-blueprint", "purpose": "purpose-blueprint", "shadow": "shadow-blueprint"}
@@ -93,7 +108,10 @@ def track_paid(kind, session):
     try:
         if not _key() or _is_owner() or not session.livemode:
             return
-        c = _clean(*(session.metadata.to_dict().get("funnel", "").split("|") + ["", "", ""])[:3])
+        meta = session.metadata.to_dict()
+        if meta.get("src") == "reading":
+            kind = "reading"
+        c = _clean(*(meta.get("funnel", "").split("|") + ["", "", ""])[:3])
         if not c:
             c = (hashlib.sha256(session.id.encode()).hexdigest()[:24], "", "")
         _pool.submit(_store, c[0], kind, "paid", c[1], c[2])
@@ -126,9 +144,10 @@ def build_report(rows, days, kind, today):
 
     shown = [r for r in rows if kind == "all" or r["kind"] == kind]
     t = steps(shown)
-    top = max([t[s] for s, _ in FUNNEL] + [1])
+    steps_shown = QUIZ_FUNNEL if kind == "reading" else FUNNEL
+    top = max([t[s] for s, _ in steps_shown] + [1])
     funnel, prev, worst = [], None, None
-    for s, label in FUNNEL:
+    for s, label in steps_shown:
         n = t[s]
         lost = max(prev["n"] - n, 0) if prev else 0
         row = {"label": label, "n": n, "width": 100 * n / top, "lost": lost,
@@ -166,7 +185,10 @@ def build_report(rows, days, kind, today):
         "tiles": [("Visits", t["visit"], ""), ("Previews", t["preview_shown"], ""), ("Sales", t["paid"], ""),
                   ("Previews that become sales", rate(t["paid"], t["preview_shown"]), "%")],
         "read_no_buy": max(t["preview_shown"] - t["paid"], 0),
-        "scroll": [{"label": l, "n": t[s], "pct": min(rate(t[s], t["visit"]) or 0, 100)} for s, l in SCROLL],
+        "scroll": [{"label": l, "n": t[s], "pct": min(rate(t[s], t["visit"]) or 0, 100)} for s, l in (QUIZ_CHOICES if kind == "reading" else SCROLL)],
+        "scroll_title": "What quiz visitors chose" if kind == "reading" else "How far down the page they read",
+        "scroll_sub": "Share of quiz visits. People who went back and changed their mind count for each choice."
+                      if kind == "reading" else "Share of visits that spent at least a second on each section.",
         "trouble": [(l, t[s]) for s, l in TROUBLE],
         "pages": [line(v, [r for r in rows if r["kind"] == k]) for k, v in KINDS.items()],
         "devices": [line(l, [r for r in shown if r["device"] == d]) for d, l in (("phone", "Phone"), ("computer", "Computer or tablet"))],
@@ -229,8 +251,9 @@ def add_kit(report, kit, kind):
     if not kit:
         return
     for row, k in zip(report["pages"], KINDS):
-        row["kit_new"], row["kit_now"] = kit[k]["new"], kit[k]["now"]
-    picked = [kit[k] for k in KINDS if kind in ("all", k)]
+        if k in kit:
+            row["kit_new"], row["kit_now"] = kit[k]["new"], kit[k]["now"]
+    picked = [kit[k] for k in kit if kind in ("all", k)]
     report["kit_new"] = sum(x["new"] for x in picked)
     report["kit_now"] = sum(x["now"] or 0 for x in picked)
 
