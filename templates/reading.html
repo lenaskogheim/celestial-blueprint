@@ -8,6 +8,9 @@
 <meta name="theme-color" content="#07050D">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/sales/love.css">
+<link rel="stylesheet" href="/static/sales/purpose.css">
+<link rel="stylesheet" href="/static/sales/shadow.css">
 <style>
 :root {
   --space:#07050D; --glass:rgba(16,11,26,0.66); --glass-strong:rgba(14,9,22,0.88);
@@ -19,7 +22,9 @@
   --serif:'Playfair Display',Georgia,serif;
 }
 * { box-sizing:border-box; margin:0; padding:0; }
-html { background:var(--space); }
+html { background:var(--space); overflow-x:hidden; }
+body { overflow-x:hidden; }
+@supports (overflow:clip) { html, body { overflow-x:clip; } }
 body {
   font-family:var(--serif); color:var(--ink); -webkit-font-smoothing:antialiased; min-height:100vh;
   background:
@@ -192,6 +197,15 @@ input:focus { border-color:var(--rose); background:rgba(255,255,255,0.08); }
 .action-btn { padding:.9rem 2rem; font-family:var(--display); font-size:.85rem; letter-spacing:.18em; text-transform:uppercase; cursor:pointer; border-radius:999px; background:transparent; color:var(--ink); border:1px solid var(--line-strong); }
 .action-btn:hover { background:var(--ink); color:var(--space); }
 
+/* sales sections after the reading (styled by /static/sales/*.css) */
+#salesAfter { display:none; position:relative; z-index:1; }
+#salesAfter > div { display:none; }
+#salesAfter .sales-close { text-align:center; padding:2rem 1.5rem 6rem; }
+#salesAfter .sales-close .paywall-btn { margin-top:1.4rem; }
+#salesAfter .sales-close p { font-style:italic; color:var(--ink-muted); font-size:.9rem; margin-top:1.2rem; }
+#salesAfter .sales-close h2 { font-weight:700; font-size:clamp(1.7rem,4vw,2.4rem); line-height:1.2; }
+#salesAfter .sales-close h2 .italic { font-style:italic; color:var(--rose); }
+
 @media (max-width:640px) {
   .wrap { padding:0 1.1rem; }
   .intro { padding:2.4rem 0 1.8rem; }
@@ -310,6 +324,43 @@ input:focus { border-color:var(--rose); background:rgba(255,255,255,0.08); }
   <div class="chart-strip" id="chartStrip"></div>
   <div class="report-body" id="reportBody"></div>
   <div class="report-actions"><button class="action-btn" onclick="restart()">Start a New Reading</button></div>
+</div>
+
+<div id="salesAfter">
+  <div class="s-love" id="sales-love">
+    {% with reading=True, buy_label='Get Your Love Blueprint · €27' %}
+    {% include "sales/love_changes.html" %}
+    {% include "sales/love_inside.html" %}
+    {% include "sales/love_forwho.html" %}
+    {% include "sales/love_lena.html" %}
+    {% include "sales/love_price.html" %}
+    {% include "sales/love_faq.html" %}
+    {% endwith %}
+    <div class="sales-close"><h2>Your full <span class="italic">Love Blueprint</span></h2><button class="paywall-btn" onclick="triggerPayment()">Get Your Love Blueprint · €27</button><p>Secure payment via Stripe · PDF sent to your inbox</p></div>
+  </div>
+  <div class="s-purpose" id="sales-purpose">
+    {% with reading=True, buy_label='Get Your Purpose Blueprint · €27' %}
+    {% include "sales/purpose_changes.html" %}
+    {% include "sales/purpose_inside.html" %}
+    {% include "sales/purpose_forwho.html" %}
+    {% include "sales/purpose_lena.html" %}
+    {% include "sales/purpose_price.html" %}
+    {% include "sales/purpose_faq.html" %}
+    {% endwith %}
+    <div class="sales-close"><h2>Your full <span class="italic">Purpose Blueprint</span></h2><button class="paywall-btn" onclick="triggerPayment()">Get Your Purpose Blueprint · €27</button><p>Secure payment via Stripe · PDF sent to your inbox</p></div>
+  </div>
+  <div class="s-shadow" id="sales-shadow">
+    {% with reading=True, buy_label='Get Your Shadow Blueprint · €27' %}
+    {% include "sales/shadow_changes.html" %}
+    {% include "sales/shadow_inside.html" %}
+    {% include "sales/shadow_forwho.html" %}
+    {% include "sales/shadow_lena.html" %}
+    {% include "sales/shadow_price.html" %}
+    {% include "sales/shadow_cost.html" %}
+    {% include "sales/shadow_faq.html" %}
+    {% endwith %}
+    <div class="sales-close"><h2>Your full <span class="italic">Shadow Blueprint</span></h2><button class="paywall-btn" onclick="triggerPayment()">Get Your Shadow Blueprint · €27</button><p>Secure payment via Stripe · PDF sent to your inbox</p></div>
+  </div>
 </div>
 
 <script src="/static/steps.js"></script>
@@ -566,6 +617,15 @@ function showPaywall() {
     '<p class="confirm-note"><a href="' + k.page + '" target="_blank" rel="noopener">Read more about the ' + k.title + '</a></p>';
   $('reportBody').appendChild(div);
   funnelSeen($('paywallBtn'), 'paywall_seen');
+  showSales();
+}
+function showSales() {
+  var box = $('sales-' + kind); if (!box) return;
+  document.querySelectorAll('#salesAfter > div').forEach(function (d) { d.style.display = 'none'; });
+  $('salesAfter').style.display = 'block'; box.style.display = 'block';
+  funnelSeen(box.querySelector('.inside-section'), 'inside');
+  funnelSeen(box.querySelector('.value-section'), 'price');
+  funnelSeen(box.querySelector('.faq-section'), 'faq');
 }
 function showEmailConfirmation() {
   if ($('emailConfirm')) return;

@@ -47,7 +47,9 @@ QUIZ_FUNNEL = [
     ("paid", "Paid"),
 ]
 QUIZ_CHOICES = [("q_love", "Chose Love"), ("q_purpose", "Chose Purpose"), ("q_shadow", "Chose Shadow"),
-                ("q_wrote", "Wrote in their own words")]
+                ("q_wrote", "Wrote in their own words"),
+                ("inside", "After the preview: read what's inside"), ("price", "After the preview: reached the price"),
+                ("faq", "After the preview: reached the questions")]
 CLIENT_STEPS = {s for s, _ in FUNNEL + SCROLL + TROUBLE + QUIZ_FUNNEL + QUIZ_CHOICES} - {"paid"}
 BOTS = re.compile(r"bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|monitor", re.I)
 COOKIE = "funnel_owner"
@@ -186,7 +188,7 @@ def build_report(rows, days, kind, today):
                   ("Previews that become sales", rate(t["paid"], t["preview_shown"]), "%")],
         "read_no_buy": max(t["preview_shown"] - t["paid"], 0),
         "scroll": [{"label": l, "n": t[s], "pct": min(rate(t[s], t["visit"]) or 0, 100)} for s, l in (QUIZ_CHOICES if kind == "reading" else SCROLL)],
-        "scroll_title": "What quiz visitors chose" if kind == "reading" else "How far down the page they read",
+        "scroll_title": "What quiz visitors chose and read" if kind == "reading" else "How far down the page they read",
         "scroll_sub": "Share of quiz visits. People who went back and changed their mind count for each choice."
                       if kind == "reading" else "Share of visits that spent at least a second on each section.",
         "trouble": [(l, t[s]) for s, l in TROUBLE],

@@ -1,0 +1,12 @@
+<section class="sec value-section">
+    <div class="wrap">
+      <div class="value-inner panel rv">
+        <h2 class="value-heading">Your full Purpose Blueprint</h2>
+        <div class="value-price">€27</div>
+        <p class="value-body">One session with an astrologer often costs €80 to €150 and usually covers one or two of these areas. The Purpose Blueprint covers ten, calculated with a method many professional astrologers use, in a PDF you can reread whenever you lose sight of what you're building.</p>
+        {% if reading %}<p class="value-objection">You've read the beginning. The full report goes all the way through, written from the same chart.</p>{% else %}<p class="value-objection">Start with the free preview. If it sounds like you, the full report is one click away.</p>{% endif %}
+        {% if reading %}<a href="#" class="btn hero-cta" onclick="triggerPayment();return false;">{{ buy_label }}</a>{% else %}<a href="#getYours" class="btn hero-cta">See My Free Soul Signature</a>{% endif %}
+        <p class="value-small">Each report is created for your birth chart, so all sales are final. Please double-check your birth details before you buy.</p>
+      </div>
+    </div>
+  </section>
