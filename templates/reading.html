@@ -196,6 +196,9 @@ input:focus { border-color:var(--rose); background:rgba(255,255,255,0.08); }
 .report-actions { display:flex; gap:1rem; margin-top:3rem; justify-content:center; flex-wrap:wrap; }
 .action-btn { padding:.9rem 2rem; font-family:var(--display); font-size:.85rem; letter-spacing:.18em; text-transform:uppercase; cursor:pointer; border-radius:999px; background:transparent; color:var(--ink); border:1px solid var(--line-strong); }
 .action-btn:hover { background:var(--ink); color:var(--space); }
+.back-quiz { display:block; margin:0 auto 2.2rem; background:none; border:none; cursor:pointer; font-family:var(--serif); font-style:italic; font-size:.95rem; color:var(--ink-muted); text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--line-strong); padding:.4rem; text-align:center; line-height:1.5; }
+.back-quiz:hover { color:var(--ink); }
+.back-quiz-link { color:var(--ink-muted); text-decoration:underline; text-underline-offset:4px; }
 
 /* sales sections after the reading (styled by /static/sales/*.css) */
 #salesAfter { display:none; position:relative; z-index:1; }
@@ -316,6 +319,7 @@ input:focus { border-color:var(--rose); background:rgba(255,255,255,0.08); }
 </div>
 
 <div class="report-section" id="reportSection">
+  <button type="button" class="back-quiz" onclick="backToQuiz()">&larr; Back to the quiz: change your answers or try another report</button>
   <div class="report-header">
     <h2 class="report-title" id="reportName"></h2>
     <p class="report-meta" id="reportMeta"></p>
@@ -323,7 +327,7 @@ input:focus { border-color:var(--rose); background:rgba(255,255,255,0.08); }
   <p class="chart-strip-heading" id="chartStripHeading" style="display:none;">Your Chart at a Glance</p>
   <div class="chart-strip" id="chartStrip"></div>
   <div class="report-body" id="reportBody"></div>
-  <div class="report-actions"><button class="action-btn" onclick="restart()">Start a New Reading</button></div>
+  <div class="report-actions"><button class="action-btn" onclick="backToQuiz()">Try Another Report</button></div>
 </div>
 
 <div id="salesAfter">
@@ -336,7 +340,7 @@ input:focus { border-color:var(--rose); background:rgba(255,255,255,0.08); }
     {% include "sales/love_price.html" %}
     {% include "sales/love_faq.html" %}
     {% endwith %}
-    <div class="sales-close"><h2>Your full <span class="italic">Love Blueprint</span></h2><button class="paywall-btn" onclick="triggerPayment()">Get Your Love Blueprint · €27</button><p>Secure payment via Stripe · PDF sent to your inbox</p></div>
+    <div class="sales-close"><h2>Your full <span class="italic">Love Blueprint</span></h2><button class="paywall-btn" onclick="triggerPayment()">Get Your Love Blueprint · €27</button><p>Secure payment via Stripe · PDF sent to your inbox</p><p><a href="#" class="back-quiz-link" onclick="backToQuiz();return false;">Or go back to the quiz and try another report</a></p></div>
   </div>
   <div class="s-purpose" id="sales-purpose">
     {% with reading=True, buy_label='Get Your Purpose Blueprint · €27' %}
@@ -347,7 +351,7 @@ input:focus { border-color:var(--rose); background:rgba(255,255,255,0.08); }
     {% include "sales/purpose_price.html" %}
     {% include "sales/purpose_faq.html" %}
     {% endwith %}
-    <div class="sales-close"><h2>Your full <span class="italic">Purpose Blueprint</span></h2><button class="paywall-btn" onclick="triggerPayment()">Get Your Purpose Blueprint · €27</button><p>Secure payment via Stripe · PDF sent to your inbox</p></div>
+    <div class="sales-close"><h2>Your full <span class="italic">Purpose Blueprint</span></h2><button class="paywall-btn" onclick="triggerPayment()">Get Your Purpose Blueprint · €27</button><p>Secure payment via Stripe · PDF sent to your inbox</p><p><a href="#" class="back-quiz-link" onclick="backToQuiz();return false;">Or go back to the quiz and try another report</a></p></div>
   </div>
   <div class="s-shadow" id="sales-shadow">
     {% with reading=True, buy_label='Get Your Shadow Blueprint · €27' %}
@@ -359,7 +363,7 @@ input:focus { border-color:var(--rose); background:rgba(255,255,255,0.08); }
     {% include "sales/shadow_cost.html" %}
     {% include "sales/shadow_faq.html" %}
     {% endwith %}
-    <div class="sales-close"><h2>Your full <span class="italic">Shadow Blueprint</span></h2><button class="paywall-btn" onclick="triggerPayment()">Get Your Shadow Blueprint · €27</button><p>Secure payment via Stripe · PDF sent to your inbox</p></div>
+    <div class="sales-close"><h2>Your full <span class="italic">Shadow Blueprint</span></h2><button class="paywall-btn" onclick="triggerPayment()">Get Your Shadow Blueprint · €27</button><p>Secure payment via Stripe · PDF sent to your inbox</p><p><a href="#" class="back-quiz-link" onclick="backToQuiz();return false;">Or go back to the quiz and try another report</a></p></div>
   </div>
 </div>
 
@@ -404,7 +408,7 @@ function pick(groupEl, btn) {
 document.querySelectorAll('#step1 .opt').forEach(function (b) {
   b.addEventListener('click', function () {
     pick($('step1'), b);
-    if (kind !== b.dataset.kind) { kind = b.dataset.kind; situation = null; buildSituations(); }
+    if (kind !== b.dataset.kind) { kind = b.dataset.kind; situation = null; buildSituations(); $('details').value = ''; }
     $('next1').disabled = false;
   });
 });
@@ -525,16 +529,19 @@ function flushTypewriter() { if (_twInterval) { clearInterval(_twInterval); _twI
 function streamText(c) { rawText += _stripDashes(c); if (!_twInterval && !_twDone) startTypewriter(); }
 function store(k, v) { try { localStorage.setItem(KINDS[kind].pre + k, v); } catch (e) {} }
 
+var genId = 0;
 function generateReport(payload) {
+  var myGen = ++genId;
   funnel('submit');
   try { localStorage.removeItem(KINDS[kind].pre + 'paid'); localStorage.setItem('rd_kind', kind); } catch (e) {}
   fetch(KINDS[kind].gen, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload) }).then(function (res) {
     if (!res.ok) { return res.json().then(function (e) { throw new Error(e.error || 'Generation failed'); }); }
+    if (myGen !== genId) return;
     clearInterval(loadingInterval);
     var reader = res.body.getReader(), decoder = new TextDecoder(), buffer = '', started = false;
     function read() {
       reader.read().then(function (result) {
-        if (result.done) return;
+        if (result.done || myGen !== genId) { if (myGen !== genId) reader.cancel(); return; }
         buffer += decoder.decode(result.value, { stream:true });
         var lines = buffer.split('\n'); buffer = lines.pop();
         for (var i = 0; i < lines.length; i++) {
@@ -543,7 +550,7 @@ function generateReport(payload) {
           var ev = JSON.parse(j);
           if (ev.type === 'chart') buildReportHeader(ev.data, payload);
           else if (ev.type === 'text') {
-            if (!started) { started = true; $('loadingSection').style.display = 'none'; $('reportSection').style.display = 'block'; }
+            if (!started) { started = true; $('loadingSection').style.display = 'none'; $('reportSection').style.display = 'block'; markReadingInUrl(); }
             funnel('preview_shown'); streamText(ev.content);
           } else if (ev.type === 'done') removeCursor();
         }
@@ -552,6 +559,7 @@ function generateReport(payload) {
     }
     read();
   }).catch(function (err) {
+    if (myGen !== genId) return;
     clearInterval(loadingInterval);
     $('loadingSection').style.display = 'none'; $('landingPage').style.display = 'block'; go(4);
     funnel('preview_error'); showError(err.message || 'Something went wrong. Please try again.');
@@ -662,6 +670,61 @@ function tryRestore() {
     $('landingPage').style.display = 'none'; $('reportSection').style.display = 'block';
     renderReport(rawText); var c = document.querySelector('.cursor'); if (c) c.remove();
     if (localStorage.getItem(pre + 'paid') === '1') showEmailConfirmation(); else showPaywall();
+    fillQuizFrom(payload);
+    try { history.replaceState({ v:'quiz' }, '', '/reading'); history.pushState({ v:'reading', k:k }, '', '/reading?k=' + k); } catch (e) {}
+    return true;
+  } catch (e) { return false; }
+}
+/* ── going back to the quiz ── */
+function markReadingInUrl() {
+  try { history.replaceState({ v:'quiz' }, '', '/reading'); history.pushState({ v:'reading', k:kind }, '', '/reading?k=' + kind); } catch (e) {}
+}
+function fillQuizFrom(p) {
+  if (!p) return;
+  var set = function (id, v) { if (v && !$(id).value) $(id).value = v; };
+  set('name', p.name); set('email', p.email); set('date', p.date); set('time', p.time);
+  if (p.city && !$('cityInput').value) $('cityInput').value = p.city + (p.country ? ', ' + p.country : '');
+  if (p.lat != null && !selectedCity) selectedCity = { name:p.city, country:p.country, lat:p.lat, lng:p.lng, tz:p.tz };
+  $('marketingOptIn').checked = !!p.marketingOptIn;
+  if (p.details && !$('details').value) $('details').value = p.details;
+  var opt = document.querySelector('#step1 .opt[data-kind="' + kind + '"]');
+  if (opt) { pick($('step1'), opt); buildSituations(); $('next1').disabled = false; }
+  var ids = (SITUATIONS[kind] || []).map(function (x) { return x[0]; }), i = ids.indexOf(p.situation);
+  if (i >= 0) { var b = $('situationList').querySelectorAll('.opt')[i]; pick($('situationList'), b); situation = p.situation; $('next2').disabled = false; }
+}
+function showQuizView() {
+  genId++; clearInterval(loadingInterval); if (_twInterval) { clearInterval(_twInterval); _twInterval = null; }
+  fillQuizFrom(_currentPayload);
+  $('reportSection').style.display = 'none'; $('loadingSection').style.display = 'none'; $('salesAfter').style.display = 'none';
+  ['paywallBlock','emailConfirm'].forEach(function (id) { var e = $(id); if (e) e.remove(); });
+  $('reportBody').innerHTML = ''; $('chartStrip').innerHTML = ''; rawText = '';
+  try { localStorage.removeItem('rd_kind'); } catch (e) {}
+  $('landingPage').style.display = 'block'; go(1);
+  $('quiz').scrollIntoView({ block:'start' });
+  funnel('back_to_quiz');
+}
+function backToQuiz() {
+  if (history.state && history.state.v === 'reading') history.back();   // keeps Back/Forward in step
+  else { showQuizView(); try { history.replaceState({ v:'quiz' }, '', '/reading'); } catch (e) {} }
+}
+window.addEventListener('popstate', function (e) {
+  var st = e.state || {};
+  if (st.v === 'reading' && st.k in KINDS) { genId++; if (!tryRestoreKind(st.k)) showQuizView(); }
+  else if ($('landingPage').style.display === 'none') showQuizView();
+});
+function tryRestoreKind(k) {
+  try {
+    var pre = KINDS[k].pre, raw = localStorage.getItem(pre + 'rawText'), ch = localStorage.getItem(pre + 'chart'), pl = localStorage.getItem(pre + 'payload');
+    if (!raw || !ch || !pl) return false;
+    var payload = JSON.parse(pl); if (payload.from !== 'reading') return false;
+    kind = k; rawText = raw; _currentPayload = payload;
+    try { localStorage.setItem('rd_kind', k); } catch (e) {}
+    $('reportBody').innerHTML = '';
+    buildReportHeader(JSON.parse(ch), payload);
+    $('landingPage').style.display = 'none'; $('loadingSection').style.display = 'none'; $('reportSection').style.display = 'block';
+    renderReport(rawText); var c = document.querySelector('.cursor'); if (c) c.remove();
+    if (localStorage.getItem(pre + 'paid') === '1') showEmailConfirmation(); else showPaywall();
+    window.scrollTo(0, 0);
     return true;
   } catch (e) { return false; }
 }

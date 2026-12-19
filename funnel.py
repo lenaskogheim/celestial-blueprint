@@ -49,7 +49,8 @@ QUIZ_FUNNEL = [
 QUIZ_CHOICES = [("q_love", "Chose Love"), ("q_purpose", "Chose Purpose"), ("q_shadow", "Chose Shadow"),
                 ("q_wrote", "Wrote in their own words"),
                 ("inside", "After the preview: read what's inside"), ("price", "After the preview: reached the price"),
-                ("faq", "After the preview: reached the questions")]
+                ("faq", "After the preview: reached the questions"),
+                ("back_to_quiz", "Went back to the quiz after the preview")]
 CLIENT_STEPS = {s for s, _ in FUNNEL + SCROLL + TROUBLE + QUIZ_FUNNEL + QUIZ_CHOICES} - {"paid"}
 BOTS = re.compile(r"bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|monitor", re.I)
 COOKIE = "funnel_owner"
