@@ -1281,7 +1281,9 @@ def log_customer(name, email, marketing_opt_in, date, city, country, tag_name="p
 
 @app.route("/")
 def index():
-    return render_template("home.html")
+    # Bold light design since 2026-12-22. The previous dark homepage is templates/home.html:
+    # to switch back, render "home.html" here instead.
+    return render_template("home_bold.html")
 
 
 @app.route("/home-new")
