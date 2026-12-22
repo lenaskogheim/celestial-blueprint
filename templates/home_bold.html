@@ -1,5 +1,5 @@
 {#- Bold, light homepage. Headings: Bricolage Grotesque. Hero: zodiac wheel illustration. -#}
-{%- set ticker = ['Free birth chart reading', 'Written from your exact chart', 'Not your Sun sign', 'Love', 'Purpose', 'Shadow', 'In your inbox in 10 minutes'] -%}
+{%- set ticker = ['Free birth chart reading', 'Written from your exact chart', 'Love', 'Purpose', 'Shadow', 'In your inbox in 10 minutes'] -%}
 {%- macro tick(items, sep='✦') -%}{% for _ in range(2) %}<span class="tk-run">{% for t in items %}<span>{{ t }}</span><i>{{ sep }}</i>{% endfor %}</span>{% endfor %}{%- endmacro -%}
 {%- set signs = ['♈︎','♉︎','♊︎','♋︎','♌︎','♍︎','♎︎','♏︎','♐︎','♑︎','♒︎','♓︎'] -%}
 <!DOCTYPE html>
@@ -69,13 +69,14 @@ a:focus-visible, button:focus-visible { outline:3px solid var(--terra); outline-
 .sticker svg { width:100%; height:100%; display:block; }
 .sticker .spin { transform-origin:50% 50%; animation:spin 22s linear infinite; }
 @keyframes spin { to { transform:rotate(360deg); } }
-.price-sticker { position:absolute; z-index:4; color:var(--ink); top:-18px; right:-14px; width:84px; height:84px; border-radius:50%; border:var(--line); display:grid; place-items:center; font-family:var(--display); font-weight:var(--d-wght); font-variation-settings:var(--d-wdth); font-size:1.5rem; background:var(--cream); transform:rotate(10deg); box-shadow:3px 3px 0 var(--ink); }
+.price-sticker { position:absolute; z-index:4; color:var(--ink); top:-18px; right:-14px; width:84px; height:84px; border-radius:50%; border:var(--line); display:grid; place-items:center; font-family:var(--display); font-weight:var(--d-wght); font-variation-settings:var(--d-wdth); font-size:2rem; line-height:1; background:var(--cream); transform:rotate(10deg); box-shadow:3px 3px 0 var(--ink); }
 
 /* ── HERO ── */
 .hero { padding:1rem 2rem 3rem; max-width:1200px; margin:0 auto; }
 .hero-box { background:var(--rose); border:var(--line); border-radius:34px; display:grid; grid-template-columns:1.15fr .85fr; gap:2rem; padding:3.4rem 3.2rem; position:relative; overflow:visible; }
 .hero h1 { font-size:clamp(3rem, 7.4vw, 6.6rem); color:var(--ink); }
 .hero h1 .accent { color:var(--rose-deep); }
+.hero h1 .accent.big { display:block; font-size:1.35em; line-height:.9; margin-top:.05em; }
 .hero p.lede { font-family:var(--serif); font-style:italic; font-size:clamp(1.1rem, 1.6vw, 1.3rem); line-height:1.6; margin:1.6rem 0 2rem; max-width:34rem; }
 .hero-ctas { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; }
 .hero-note { margin-top:1.1rem; font-size:.9rem; font-weight:500; opacity:.8; }
@@ -88,9 +89,10 @@ a:focus-visible, button:focus-visible { outline:3px solid var(--terra); outline-
 .art-frame img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block; }
 .wheel { width:86%; max-width:380px; position:relative; z-index:1; }
 .wheel .rot { transform-origin:200px 200px; animation:spin 90s linear infinite; }
-.wheel-card .tag { position:absolute; z-index:2; }
-.wheel-card .tag.t1 { top:18px; left:18px; transform:rotate(-6deg); background:var(--amber); }
-.wheel-card .tag.t2 { bottom:20px; right:18px; transform:rotate(4deg); background:var(--lilac); }
+.wheel-wrap { position:relative; }
+.wheel-wrap .tag { position:absolute; z-index:3; font-size:1rem; padding:.5rem 1.1rem; box-shadow:3px 3px 0 var(--ink); white-space:nowrap; }
+.wheel-wrap .tag.t1 { top:-20px; left:-14px; transform:rotate(-5deg); background:var(--amber); }
+.wheel-wrap .tag.t2 { bottom:-20px; right:-14px; transform:rotate(4deg); background:var(--lilac); }
 .hero .sticker { left:calc(58% - 75px); bottom:-46px; }
 
 /* ── SECTIONS ── */
@@ -105,7 +107,7 @@ section.block { padding:6rem 0; position:relative; }
 .free h2 .accent { color:var(--terra); }
 .steps { display:grid; grid-template-columns:repeat(3, 1fr); gap:1.6rem; align-items:start; }
 .step { border:var(--line); border-radius:var(--r); padding:2.2rem 1.9rem 2rem; position:relative; }
-.step:nth-child(1) { background:var(--cream-2); }
+.step:nth-child(1) { background:var(--blush); }
 .step:nth-child(2) { background:var(--rose-deep); color:var(--cream); margin-top:2.2rem; }
 .step:nth-child(3) { background:var(--lilac); margin-top:.8rem; }
 .step .pill { position:absolute; top:-15px; left:22px; transform:rotate(-3deg); }
@@ -132,7 +134,7 @@ section.block { padding:6rem 0; position:relative; }
 .rcard.purpose .glyph { color:var(--terra); } .rcard.love .glyph { color:var(--rose-deep); } .rcard.shadow .glyph { color:var(--lilac); }
 .rcard .art .orbit { position:absolute; inset:-30%; border:2px dashed currentColor; border-radius:50%; opacity:.25; }
 .rcard .art img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
-.rcard .art .pill { z-index:1; position:absolute; top:12px; left:12px; transform:rotate(-4deg); }
+.rcard .pill.fp { z-index:4; position:absolute; top:-17px; left:22px; transform:rotate(-3deg); font-size:.95rem; padding:.45rem 1.05rem; box-shadow:3px 3px 0 var(--ink); }
 .rcard .body { padding:1.4rem .8rem 0; display:flex; flex-direction:column; gap:.9rem; flex:1; }
 .rcard .eyebrow { font-size:.78rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase; opacity:.75; }
 .rcard h3 { font-size:clamp(2rem, 3vw, 2.6rem); }
@@ -180,6 +182,8 @@ footer small { opacity:.6; }
 @media (max-width:900px) {
   .hero-box { grid-template-columns:1fr; padding:2.4rem 1.6rem 4.4rem; }
   .wheel-card { min-height:320px; }
+  .wheel-wrap .tag { font-size:.82rem; padding:.42rem .85rem; }
+  .wheel-wrap .tag.t1 { left:-6px; } .wheel-wrap .tag.t2 { right:auto; left:-6px; transform:rotate(-3deg); }
   .hero .sticker { left:auto; right:12px; bottom:-56px; width:120px; height:120px; }
   .sec-head, .recode .wrap, .about .wrap { grid-template-columns:1fr; gap:1.6rem; }
   .steps, .cards { grid-template-columns:1fr; gap:2rem; }
@@ -191,7 +195,7 @@ footer small { opacity:.6; }
   .wrap, .hero { padding-left:1rem; padding-right:1rem; }
   .nav { padding:1rem; } .nav .logo { height:44px; }
   section.block { padding:4.2rem 0; }
-  .hero h1 { font-size:clamp(2.6rem, 13vw, 3.6rem); }
+  .hero h1 { font-size:clamp(2rem, 10.4vw, 3.2rem); }
   .btn { padding:.9rem 1.3rem; }
   .about h2 { font-size:4rem; }
 }
@@ -221,18 +225,20 @@ footer small { opacity:.6; }
 <header class="hero">
   <div class="hero-box">
     <div>
-      <h1 class="disp">You already are who you&rsquo;re <span class="accent">trying to become.</span></h1>
-      <p class="lede">Luna by Lena helps you remember that through astrology, identity work, and the science of how we actually create our reality.</p>
+      <h1 class="disp">Your Sun sign is <span class="accent big">boring</span></h1>
+      <p class="lede">Most people stop at their Sun sign. Your Moon, Venus, Mars and how they all connect explain a lot more about who you really are. Get your free reading.</p>
       <div class="hero-ctas">
         <a href="/reading" class="btn solid">Get your free reading →</a>
         <a href="#reports" class="btn ghost">See the reports</a>
       </div>
       <p class="hero-note">From your exact birth chart · Takes about a minute</p>
     </div>
-    <div class="wheel-card art-frame" style="background:#FCE1EA">
-      <span class="pill tag t1">Your exact chart</span>
-      <img src="/static/home/wheel.jpg" alt="" width="1000" height="1000">
-      <span class="pill tag t2">Not your Sun sign</span>
+    <div class="wheel-wrap">
+      <div class="wheel-card art-frame" style="background:#FCE1EA">
+        <img src="/static/home/wheel.jpg" alt="" width="1000" height="1000">
+      </div>
+      <span class="pill tag t1">Free birth chart reading</span>
+      <span class="pill tag t2">Written from your exact chart</span>
     </div>
     <a href="/reading" class="sticker" aria-label="Start your free reading">
       <svg viewBox="0 0 160 160" aria-hidden="true">
@@ -248,8 +254,8 @@ footer small { opacity:.6; }
 </header>
 
 <div class="tilt-wrap" aria-hidden="true">
-  <div class="ticker big a"><div class="tk-track">{{ tick(['Love', 'Purpose', 'Shadow', 'Your exact chart', 'Read properly']) }}</div></div>
-  <div class="ticker big b rev"><div class="tk-track">{{ tick(['Not your Sun sign', 'Free reading', 'Takes a minute', 'Written for you']) }}</div></div>
+  <div class="ticker big a"><div class="tk-track">{{ tick(['Free reading', 'Your whole chart', 'Written for you', 'Names your pattern', 'In your inbox in 10 minutes']) }}</div></div>
+  <div class="ticker big b rev"><div class="tk-track">{{ tick(['Free reading', 'Your whole chart', 'Written for you', 'Names your pattern', 'In your inbox in 10 minutes']) }}</div></div>
 </div>
 
 <section class="block free" id="free">
@@ -285,7 +291,8 @@ footer small { opacity:.6; }
         ('shadow', '♇︎', 'The Shadow', 'Your original wound, the patterns you keep repeating, and the power buried underneath them. The parts of you that stay in the dark, read from your chart, without shame.')] %}
       <article class="rcard {{ k }} rv">
         <span class="price-sticker">€27</span>
-        <div class="art"><img src="/static/home/{{ k }}.jpg" alt="" width="1000" height="1000" loading="lazy"><span class="pill">Free preview</span></div>
+        <span class="pill fp">Free preview</span>
+        <div class="art"><img src="/static/home/{{ k }}.jpg" alt="" width="1000" height="1000" loading="lazy"></div>
         <div class="body">
           <span class="eyebrow">Celestial Blueprint</span>
           <h3 class="disp">{{ t1 }} Blueprint</h3>
