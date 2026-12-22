@@ -190,18 +190,20 @@ input[type=text], input[type=email], input[type=date], input[type=time] { width:
 
 /* sales sections after the reading keep their dark style (shared with the report pages) */
 #salesAfter { display:none; position:relative; z-index:1; }
-#salesAfter .s-purpose, #salesAfter .s-shadow { background:radial-gradient(1200px 700px at 80% -10%, rgba(170,49,87,.2), transparent 60%), #07050D; border-top:var(--bd); color:#F4EDEA; }
+#salesAfter .s-shadow { background:radial-gradient(1200px 700px at 80% -10%, rgba(170,49,87,.2), transparent 60%), #07050D; border-top:var(--bd); color:#F4EDEA; }
 #salesAfter > div { display:none; }
 #salesAfter .sales-close { text-align:center; padding:2rem 1.5rem 6rem; }
 #salesAfter .sales-close .paywall-btn { margin-top:1.4rem; background:var(--terra); color:#fff; border-color:var(--cream); box-shadow:5px 5px 0 var(--cream); }
 #salesAfter .sales-close p { color:rgba(226,204,214,.75); font-size:.92rem; margin-top:1.2rem; }
 #salesAfter .sales-close h2 { font-family:var(--serif); font-weight:700; font-size:clamp(1.7rem,4vw,2.4rem); line-height:1.2; }
 #salesAfter .sales-close h2 .italic { font-style:italic; color:var(--rose); }
-#salesAfter .s-love .sales-close { padding:1rem 1.5rem 6rem; }
-#salesAfter .s-love .sales-close h2 { font-family:var(--display); font-weight:800; font-variation-settings:"wdth" 75; text-transform:uppercase; font-size:clamp(2.2rem,5.4vw,3.6rem); line-height:.92; color:var(--ink); }
-#salesAfter .s-love .sales-close h2 .italic { font-style:normal; color:var(--rose-deep); }
-#salesAfter .s-love .sales-close .paywall-btn { background:var(--ink); color:var(--cream); border-color:var(--ink); box-shadow:5px 5px 0 var(--rose-deep); }
-#salesAfter .s-love .sales-close p { color:var(--ink-soft); }
+#salesAfter .s-love .sales-close, #salesAfter .s-purpose .sales-close { padding:1rem 1.5rem 6rem; }
+#salesAfter .s-love .sales-close h2, #salesAfter .s-purpose .sales-close h2 { font-family:var(--display); font-weight:800; font-variation-settings:"wdth" 75; text-transform:uppercase; font-size:clamp(2.2rem,5.4vw,3.6rem); line-height:.92; color:var(--ink); }
+#salesAfter .s-love .sales-close h2 .italic, #salesAfter .s-purpose .sales-close h2 .italic { font-style:normal; color:var(--rose-deep); }
+#salesAfter .s-purpose .sales-close h2 .italic { color:#C04C2D; }
+#salesAfter .s-love .sales-close .paywall-btn, #salesAfter .s-purpose .sales-close .paywall-btn { background:var(--ink); color:var(--cream); border-color:var(--ink); box-shadow:5px 5px 0 var(--rose-deep); }
+#salesAfter .s-purpose .sales-close .paywall-btn { box-shadow:5px 5px 0 #C04C2D; }
+#salesAfter .s-love .sales-close p, #salesAfter .s-purpose .sales-close p { color:var(--ink-soft); }
 
 @media (max-width:760px) {
   .intro-box { grid-template-columns:1fr; padding:3.6rem 1.4rem 2.2rem; margin:1.4rem 1rem 0; border-radius:26px; }
@@ -341,10 +343,10 @@ input[type=text], input[type=email], input[type=date], input[type=time] { width:
   <div class="report-actions"><button class="action-btn" onclick="backToQuiz()">Try Another Report</button></div>
 </div>
 
+{%- macro rib(items, cls) %}<div class="rib {{ cls }}" aria-hidden="true"><div class="tk-track">{% for _ in range(2) %}<span class="tk-run">{% for t in items %}<span>{{ t }}</span><i>✦</i>{% endfor %}</span>{% endfor %}</div></div>{% endmacro %}
 <div id="salesAfter">
   <div class="s-love" id="sales-love">
     {% with reading=True, buy_label='Get Your Love Blueprint · €27' %}
-    {%- macro rib(items, cls) %}<div class="rib {{ cls }}" aria-hidden="true"><div class="tk-track">{% for _ in range(2) %}<span class="tk-run">{% for t in items %}<span>{{ t }}</span><i>✦</i>{% endfor %}</span>{% endfor %}</div></div>{% endmacro %}
     {{ rib(['The Love Blueprint'] * 6, 'pink tilt') }}
     {% include "sales/love_changes.html" %}
     {% include "sales/love_inside.html" %}
@@ -358,9 +360,11 @@ input[type=text], input[type=email], input[type=date], input[type=time] { width:
   </div>
   <div class="s-purpose" id="sales-purpose">
     {% with reading=True, buy_label='Get Your Purpose Blueprint · €27' %}
+    {{ rib(['The Purpose Blueprint'] * 6, 'pink tilt') }}
     {% include "sales/purpose_changes.html" %}
     {% include "sales/purpose_inside.html" %}
     {% include "sales/purpose_forwho.html" %}
+    {{ rib(['10 chapters', 'Written from your chart', 'A PDF you keep', 'In your inbox in 10 minutes'], 'dark') }}
     {% include "sales/purpose_lena.html" %}
     {% include "sales/purpose_price.html" %}
     {% include "sales/purpose_faq.html" %}
