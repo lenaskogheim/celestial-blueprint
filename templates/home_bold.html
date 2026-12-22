@@ -74,7 +74,9 @@ a:focus-visible, button:focus-visible { outline:3px solid var(--terra); outline-
 /* ── HERO ── */
 .hero { padding:1rem 2rem 3rem; max-width:1200px; margin:0 auto; }
 .hero-box { background:var(--rose); border:var(--line); border-radius:34px; display:grid; grid-template-columns:1.15fr .85fr; gap:2rem; padding:3.4rem 3.2rem; position:relative; overflow:visible; }
-.hero h1 { font-size:clamp(3rem, 7.4vw, 6.6rem); color:var(--ink); }
+.hero-box > div:first-child { container-type:inline-size; min-width:0; }
+.hero h1 { font-size:clamp(2rem, 5.4vw, 6.6rem); font-size:min(6.6rem, 16cqi); color:var(--ink); }
+.hero h1 .line1 { white-space:nowrap; }
 .hero h1 .accent { color:var(--rose-deep); }
 .hero h1 .accent.big { display:block; font-size:1.35em; line-height:.9; margin-top:.05em; }
 .hero p.lede { font-family:var(--serif); font-style:italic; font-size:clamp(1.1rem, 1.6vw, 1.3rem); line-height:1.6; margin:1.6rem 0 2rem; max-width:34rem; }
@@ -89,7 +91,7 @@ a:focus-visible, button:focus-visible { outline:3px solid var(--terra); outline-
 .art-frame img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block; }
 .wheel { width:86%; max-width:380px; position:relative; z-index:1; }
 .wheel .rot { transform-origin:200px 200px; animation:spin 90s linear infinite; }
-.wheel-wrap { position:relative; }
+.wheel-wrap { position:relative; align-self:center; }
 .wheel-wrap .tag { position:absolute; z-index:3; font-size:1rem; padding:.5rem 1.1rem; box-shadow:3px 3px 0 var(--ink); white-space:nowrap; }
 .wheel-wrap .tag.t1 { top:-20px; left:-14px; transform:rotate(-5deg); background:var(--amber); }
 .wheel-wrap .tag.t2 { bottom:-20px; right:-14px; transform:rotate(4deg); background:var(--lilac); }
@@ -192,10 +194,10 @@ footer small { opacity:.6; }
   .free .deco { display:none; }
 }
 @media (max-width:600px) {
+  .hero h1 { font-size:min(3.6rem, 15cqi); }
   .wrap, .hero { padding-left:1rem; padding-right:1rem; }
   .nav { padding:1rem; } .nav .logo { height:44px; }
   section.block { padding:4.2rem 0; }
-  .hero h1 { font-size:clamp(2rem, 10.4vw, 3.2rem); }
   .btn { padding:.9rem 1.3rem; }
   .about h2 { font-size:4rem; }
 }
@@ -225,7 +227,7 @@ footer small { opacity:.6; }
 <header class="hero">
   <div class="hero-box">
     <div>
-      <h1 class="disp">Your Sun sign is <span class="accent big">boring</span></h1>
+      <h1 class="disp"><span class="line1">Your Sun sign is</span> <span class="accent big">boring</span></h1>
       <p class="lede">Most people stop at their Sun sign. Your Moon, Venus, Mars and how they all connect explain a lot more about who you really are. Get your free reading.</p>
       <div class="hero-ctas">
         <a href="/reading" class="btn solid">Get your free reading →</a>
