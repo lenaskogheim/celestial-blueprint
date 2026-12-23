@@ -343,7 +343,7 @@ body {{ font-family: 'DM Sans', Helvetica, Arial, sans-serif; color: {INK}; }}
 }}
 .report > h2::before {{
   content: "Chapter " counter(chap, decimal-leading-zero);
-  display: block; width: max-content; margin-bottom: 5mm; padding: 1.3mm 3.6mm 1.1mm;
+  display: block; width: 27mm; text-align: center; margin-bottom: 5mm; padding: 1.3mm 0 1.1mm;
   border: 0.5mm solid {INK}; border-radius: 10mm; background: {t['main']};
   font-size: 8pt; letter-spacing: 0.1em; line-height: 1.2; color: {INK};
 }}
