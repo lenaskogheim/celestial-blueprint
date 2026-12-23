@@ -190,20 +190,21 @@ input[type=text], input[type=email], input[type=date], input[type=time] { width:
 
 /* sales sections after the reading keep their dark style (shared with the report pages) */
 #salesAfter { display:none; position:relative; z-index:1; }
-#salesAfter .s-shadow { background:radial-gradient(1200px 700px at 80% -10%, rgba(170,49,87,.2), transparent 60%), #07050D; border-top:var(--bd); color:#F4EDEA; }
 #salesAfter > div { display:none; }
 #salesAfter .sales-close { text-align:center; padding:2rem 1.5rem 6rem; }
 #salesAfter .sales-close .paywall-btn { margin-top:1.4rem; background:var(--terra); color:#fff; border-color:var(--cream); box-shadow:5px 5px 0 var(--cream); }
 #salesAfter .sales-close p { color:rgba(226,204,214,.75); font-size:.92rem; margin-top:1.2rem; }
 #salesAfter .sales-close h2 { font-family:var(--serif); font-weight:700; font-size:clamp(1.7rem,4vw,2.4rem); line-height:1.2; }
 #salesAfter .sales-close h2 .italic { font-style:italic; color:var(--rose); }
-#salesAfter .s-love .sales-close, #salesAfter .s-purpose .sales-close { padding:1rem 1.5rem 6rem; }
-#salesAfter .s-love .sales-close h2, #salesAfter .s-purpose .sales-close h2 { font-family:var(--display); font-weight:800; font-variation-settings:"wdth" 75; text-transform:uppercase; font-size:clamp(2.2rem,5.4vw,3.6rem); line-height:.92; color:var(--ink); }
-#salesAfter .s-love .sales-close h2 .italic, #salesAfter .s-purpose .sales-close h2 .italic { font-style:normal; color:var(--rose-deep); }
+#salesAfter .s-love .sales-close, #salesAfter .s-purpose .sales-close, #salesAfter .s-shadow .sales-close { padding:1rem 1.5rem 6rem; }
+#salesAfter .s-love .sales-close h2, #salesAfter .s-purpose .sales-close h2, #salesAfter .s-shadow .sales-close h2 { font-family:var(--display); font-weight:800; font-variation-settings:"wdth" 75; text-transform:uppercase; font-size:clamp(2.2rem,5.4vw,3.6rem); line-height:.92; color:var(--ink); }
+#salesAfter .s-love .sales-close h2 .italic, #salesAfter .s-purpose .sales-close h2 .italic, #salesAfter .s-shadow .sales-close h2 .italic { font-style:normal; color:var(--rose-deep); }
 #salesAfter .s-purpose .sales-close h2 .italic { color:#C04C2D; }
-#salesAfter .s-love .sales-close .paywall-btn, #salesAfter .s-purpose .sales-close .paywall-btn { background:var(--ink); color:var(--cream); border-color:var(--ink); box-shadow:5px 5px 0 var(--rose-deep); }
+#salesAfter .s-love .sales-close .paywall-btn, #salesAfter .s-purpose .sales-close .paywall-btn, #salesAfter .s-shadow .sales-close .paywall-btn { background:var(--ink); color:var(--cream); border-color:var(--ink); box-shadow:5px 5px 0 var(--rose-deep); }
 #salesAfter .s-purpose .sales-close .paywall-btn { box-shadow:5px 5px 0 #C04C2D; }
-#salesAfter .s-love .sales-close p, #salesAfter .s-purpose .sales-close p { color:var(--ink-soft); }
+#salesAfter .s-shadow .sales-close h2 .italic { color:#5B3FA8; }
+#salesAfter .s-shadow .sales-close .paywall-btn { box-shadow:5px 5px 0 #5B3FA8; }
+#salesAfter .s-love .sales-close p, #salesAfter .s-purpose .sales-close p, #salesAfter .s-shadow .sales-close p { color:var(--ink-soft); }
 
 @media (max-width:760px) {
   .intro-box { grid-template-columns:1fr; padding:3.6rem 1.4rem 2.2rem; margin:1.4rem 1rem 0; border-radius:26px; }
@@ -373,9 +374,11 @@ input[type=text], input[type=email], input[type=date], input[type=time] { width:
   </div>
   <div class="s-shadow" id="sales-shadow">
     {% with reading=True, buy_label='Get Your Shadow Blueprint · €27' %}
+    {{ rib(['The Shadow Blueprint'] * 6, 'pink tilt') }}
     {% include "sales/shadow_changes.html" %}
     {% include "sales/shadow_inside.html" %}
     {% include "sales/shadow_forwho.html" %}
+    {{ rib(['9 chapters', 'Written from your chart', 'A PDF you keep', 'In your inbox in 10 minutes'], 'dark') }}
     {% include "sales/shadow_lena.html" %}
     {% include "sales/shadow_price.html" %}
     {% include "sales/shadow_cost.html" %}
