@@ -160,8 +160,6 @@ def build_report(rows, days, kind, today):
             worst = {"from": prev["label"], "to": label, "keep": row["keep"], "lost": lost, "of": prev["n"], "row": row}
         funnel.append(row)
         prev = row
-    if worst:
-        worst["row"]["worst"] = True
 
     dates = [(today - timedelta(days=i)) for i in range(days - 1, -1, -1)]
     daily = defaultdict(lambda: defaultdict(int))
@@ -178,6 +176,10 @@ def build_report(rows, days, kind, today):
         x = steps(rs)
         return {"label": label, "visit": x["visit"], "preview": x["preview_shown"], "unlock": x["unlock"], "paid": x["paid"],
                 "preview_rate": rate(x["preview_shown"], x["visit"]), "paid_rate": rate(x["paid"], x["preview_shown"])}
+
+    ins = insights(t, shown, kind, funnel, charts)
+    if ins["worst_i"] is not None:  # highlight the same drop the analysis talks about
+        funnel[ins["worst_i"]]["worst"] = True
 
     by_source = defaultdict(list)
     for r in shown:
@@ -197,7 +199,161 @@ def build_report(rows, days, kind, today):
         "devices": [line(l, [r for r in shown if r["device"] == d]) for d, l in (("phone", "Phone"), ("computer", "Computer or tablet"))],
         "sources": sources[:12],
         "first_day": f"{dates[0].day} {dates[0]:%b}", "last_day": f"{today.day} {today:%b}",
+        "insights": ins,
     }
+
+
+# ── Plain-language analysis: what the numbers mean and what to try. Fixed rules, no AI, nothing leaves the site. ──
+DROP_ADVICE = {
+    "form_view": ("Most visitors leave before they scroll down to the form.",
+                  "The first screen decides whether people stay. Check on your phone that the top of the page says the same thing "
+                  "as the post or story that sent them there, and that the first button is visible without scrolling."),
+    "q_focus": ("Many people open the quiz but don't answer the first question.",
+                "Check on your phone that the first question shows without scrolling, and that the post linking to it says it's a "
+                "short quiz, so it's what people expect when they land."),
+    "q_situation": ("People drop out partway through the quiz questions.",
+                    "Read the questions on your phone as if you were new. Shorter answer options usually help."),
+    "q_details": ("People answer the questions but stop before the birth details.",
+                  "The step to personal details is a big one. A line saying why the birth details are needed, and that they are only "
+                  "used for the reading, can make it feel safer."),
+    "form_start": ("People see the birth-details form but don't start filling it in.",
+                   "This is usually hesitation: not knowing their birth time, or wondering what happens with their details. A short "
+                   "reassurance right above the form (for example that 12:00 works if they don't know the time) can help."),
+    "submit": ("People start the form but don't finish it.",
+               "Look at the form errors further down. Finding the birth city and typing the time are the usual sticking points on phones."),
+    "preview_shown": ("Previews were asked for but didn't appear.",
+                      "This points to a technical problem rather than a choice. Tell me and I'll check the server logs."),
+    "paywall_seen": ("People see their preview but don't read down to the buy button.",
+                     "The opening lines of the preview have to hook them. If this stays the biggest drop, we could make the preview "
+                     "shorter so the offer comes sooner."),
+    "unlock": ("People read their whole preview and reach the buy button, but don't click it.",
+               "This is the decision point. They liked the reading enough to read to the end, but €27 didn't feel worth it yet. "
+               "Ideas that don't need fake urgency: show a real page from a full report next to the button, add a short quote from "
+               "a happy customer, or share a promo code in your stories for people who already did the free reading."),
+    "paid": ("People click buy but leave the Stripe payment page without paying.",
+             "Check Stripe's dashboard for incomplete payments. Common reasons are a missing payment method they prefer, or second "
+             "thoughts at the very last step."),
+}
+
+
+def _sure(n):
+    """How much weight a finding based on n people can carry."""
+    return "Early sign" if n < 30 else ("Likely" if n < 100 else "Clear pattern")
+
+
+def _item(tone, title, means, tries, n, unit):
+    return {"tone": tone, "title": title, "means": means, "try": tries,
+            "sure": _sure(n), "basis": f"Based on {n:,} {unit}"}
+
+
+def insights(t, shown, kind, funnel, charts):
+    """A short list of findings, each with what it means and what to try. Most important first."""
+    watch, good, info = [], [], []
+    visits, previews = t["visit"], t["preview_shown"]
+    quiz = kind == "reading"
+    # Biggest drop, from 10 people up (marked as an early sign). On "all pages" the quiz and the report pages
+    # have different first steps, so only the steps both share (from the form onwards) are compared.
+    steps = QUIZ_FUNNEL if quiz else FUNNEL
+    start = [s for s, _ in steps].index("form_start") if kind == "all" else 1
+    worst = None
+    for i in range(max(start, 1), len(funnel)):
+        prev, row = funnel[i - 1], funnel[i]
+        if prev["n"] >= 10 and (worst is None or row["keep"] < worst["keep"]):
+            worst = {"i": i, "from": prev["label"], "to": row["label"], "to_step": steps[i][0], "keep": row["keep"],
+                     "lost": max(prev["n"] - row["n"], 0), "of": prev["n"]}
+    if worst and worst["keep"] >= 80:
+        worst = None
+
+    if worst:
+        means, tries = DROP_ADVICE.get(worst["to_step"], ("", ""))
+        watch.append(_item("watch", f"Biggest drop: {worst['lost']} of {worst['of']} left between “{worst['from'].lower()}” and “{worst['to'].lower()}”",
+                           means, tries, worst["of"], "people who reached that step"))
+
+    for err, label in (("preview_error", "previews failed to load"), ("checkout_error", "checkouts failed to open")):
+        if t[err]:
+            watch.append(_item("watch", f"{t[err]} {label}", "Something went wrong on the site for these visitors, so they couldn't carry on even if they wanted to.",
+                               "Tell me straight away and I'll look at what happened.", t[err], "errors"))
+    if t["form_error"] >= 3:
+        watch.append(_item("watch", f"{t['form_error']} error messages in the form",
+                           "Visitors were stopped by a message while filling in their details, for example a birth city not picked from the list or a date typed wrongly.",
+                           "If this keeps growing, I can split the count by type of message so we know exactly which one to fix.",
+                           t["form_start"] or t["form_error"], "people who started the form"))
+
+    if t["form_start"] >= 10 and t["submit"] >= 0.9 * t["form_start"]:
+        good.append(_item("good", "Once people start the form, nearly all of them finish it",
+                          "The form itself works well. Any loss happens before people begin, not while they fill it in.",
+                          "No need to change the form. Put your energy into getting more people to the start of it.", t["form_start"], "people who started the form"))
+    if previews >= 10 and t["paywall_seen"] >= 0.7 * previews:
+        good.append(_item("good", f"{round(100 * min(t['paywall_seen'], previews) / previews)}% read their preview down to the buy button",
+                          "The free reading holds people's attention. They read it to the end, which means the writing lands.",
+                          "Keep the preview as it is. If you work on sales, focus on the moment at the buy button.", previews, "previews"))
+    if t["returned"] >= 2:
+        good.append(_item("good", f"{t['returned']} people came back later to their saved preview",
+                          "They are still thinking about it days later, which is a sign the reading meant something to them.",
+                          "A gentle reminder that the full report exists (a story highlight, or a mention in your newsletter) can catch these people.",
+                          max(previews, t["returned"]), "previews"))
+
+    if not quiz:
+        insta = [r for r in shown if r["source"] in ("instagram.com", "ig", "l.instagram.com")]
+        n_insta = sum(r["n"] for r in insta if r["step"] == "visit")
+        if visits >= 10 and n_insta >= 0.5 * visits:
+            info.append(_item("info", f"Instagram brings {round(100 * n_insta / visits)}% of your visitors",
+                              "Your site lives on Instagram traffic right now. “instagram.com” and “ig” in the source table are both Instagram.",
+                              "Every post that links to the site counts. Watch the day-by-day chart after each post to see which ones send people.",
+                              visits, "visits"))
+    src = defaultdict(lambda: defaultdict(int))
+    for r in shown:
+        name = "Instagram" if r["source"] in ("instagram.com", "ig", "l.instagram.com") else (r["source"] or "direct visits")
+        src[name][r["step"]] += r["n"]
+    rated = sorted(((s, v["preview_shown"] / v["visit"], v["visit"]) for s, v in src.items() if v["visit"] >= 10), key=lambda x: -x[1])
+    if len(rated) >= 2 and rated[0][1] - rated[-1][1] >= 0.15:
+        (a, ra, na), (b, rb, nb) = rated[0], rated[-1]
+        info.append(_item("info", f"Visitors from {a} start a reading more often than visitors from {b}",
+                          f"{round(100 * ra)}% of visits from {a} got as far as a preview, against {round(100 * rb)}% from {b}. People from {a} arrive more ready to try it.",
+                          f"Look at what you link from {a} and do more of it. For {b}, a clearer line about the free reading in the post can help.",
+                          min(na, nb), "visits per source"))
+
+    dev = defaultdict(int)
+    for r in shown:
+        if r["step"] == "visit" and r["device"] == "phone":
+            dev["phone"] += r["n"]
+    if visits >= 10 and dev["phone"] >= 0.7 * visits:
+        info.append(_item("info", f"{round(100 * dev['phone'] / visits)}% of visitors are on a phone",
+                          "Almost everyone sees the site on a small screen.",
+                          "Judge every change on your phone first, and keep buttons and forms easy to use with one thumb.", visits, "visits"))
+
+    vals = charts[0]["bars"] if charts else []
+    busy = [b for b in vals if b["n"]]
+    if sum(b["n"] for b in vals) >= 10 and len(busy) >= 3:
+        top = max(busy, key=lambda b: b["n"])
+        avg = sum(b["n"] for b in busy) / len(busy)
+        if top["n"] >= 2 * avg:
+            info.append(_item("info", f"Your busiest day was {top['day']}, with {top['n']} visits",
+                              f"That's more than twice a normal day with visits (about {round(avg)}). Something that day sent many more people than usual.",
+                              "Check what you posted that day, and in which format, and try something similar again.", sum(b["n"] for b in vals), "visits"))
+
+    if kind in ("all", "reading"):
+        picks = {k: t["q_" + k] for k in ("love", "purpose", "shadow")}
+        total = sum(picks.values())
+        if total >= 10:
+            k, n = max(picks.items(), key=lambda x: x[1])
+            if n >= 0.7 * total:
+                info.append(_item("info", f"{round(100 * n / total)}% of quiz takers choose {k.capitalize()}",
+                                  f"Your audience right now comes mostly for {'love and relationships' if k == 'love' else k}, or your posts mostly speak to it.",
+                                  f"Lead with {k} in posts that link to the quiz. For sales of the other reports, give each its own posts that link straight to its page.",
+                                  total, "quiz choices"))
+        if previews >= 10 and quiz and t["price"] < 0.4 * previews:
+            info.append(_item("info", "Few people scroll past the buy box after their preview",
+                              "The sections under the preview (what's inside, price, questions) are seen by only a few. People decide at the buy box.",
+                              "Make sure the strongest reason to buy sits right at the buy box, not further down.", previews, "previews"))
+
+    out = watch + good + info
+    early = None
+    if visits < 100:
+        early = {"title": f"Early days: {visits} visits so far",
+                 "text": "With this few visits, one or two people can swing every percentage. Read the points below as hints, not proof. "
+                         "They become reliable at around 100 visits and 30 previews, so the 30 or 90 day view gives the best picture."}
+    return {"early": early, "items": out[:7], "worst_i": worst["i"] if worst else None}
 
 
 def _kit_get(path, params):

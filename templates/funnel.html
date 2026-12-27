@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Visitor journey · Luna by Lena</title>
 <style>
-:root { --page:#F6F1F0; --card:#fff; --ink:#1E1620; --soft:#6A5D68; --line:#E7DEDF; --bar:#AA3157; --track:#F5E3E9; --warn-bg:#FFF3E6; --warn:#8A4310; }
-@media (prefers-color-scheme:dark) { :root { --page:#120D18; --card:#1C1524; --ink:#F4EDEA; --soft:#B4A6B2; --line:#352B3D; --bar:#E35C86; --track:#38222F; --warn-bg:#35231A; --warn:#FFC08F; color-scheme:dark; } }
+:root { --page:#F6F1F0; --card:#fff; --ink:#1E1620; --soft:#6A5D68; --line:#E7DEDF; --bar:#AA3157; --track:#F5E3E9; --warn-bg:#FFF3E6; --warn:#8A4310; --good-bg:#EEF6EF; --good:#2F6B3A; }
+@media (prefers-color-scheme:dark) { :root { --page:#120D18; --card:#1C1524; --ink:#F4EDEA; --soft:#B4A6B2; --line:#352B3D; --bar:#E35C86; --track:#38222F; --warn-bg:#35231A; --warn:#FFC08F; --good-bg:#18291C; --good:#8FD49C; color-scheme:dark; } }
 * { box-sizing:border-box; margin:0; }
 body { background:var(--page); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; padding:2.5rem 1.25rem 4rem; }
 main { max-width:1040px; margin:0 auto; }
@@ -51,6 +51,17 @@ td { text-align:right; padding:.55rem .5rem; border-bottom:1px solid var(--line)
 th:first-child, td:first-child { text-align:left; padding-left:0; }
 tr:last-child td { border-bottom:0; }
 .note { color:var(--soft); font-size:.88rem; margin-top:1.5rem; max-width:70ch; }
+.early { margin-top:1rem; padding:.9rem 1.1rem; border-radius:10px; background:var(--track); font-size:.94rem; }
+.ins { margin-top:1rem; padding:1rem 1.2rem 1.05rem; border-radius:10px; border:1px solid var(--line); border-left:5px solid var(--soft); }
+.ins-watch { border-left-color:var(--warn); background:var(--warn-bg); }
+.ins-good { border-left-color:var(--good); background:var(--good-bg); }
+.ins-head { display:flex; flex-wrap:wrap; gap:.4rem .9rem; align-items:center; font-size:.8rem; }
+.chip { font-weight:700; text-transform:uppercase; letter-spacing:.05em; }
+.ins-watch .chip { color:var(--warn); } .ins-good .chip { color:var(--good); } .ins-info .chip { color:var(--soft); }
+.sure { color:var(--soft); }
+.ins h3 { font-size:1.02rem; margin:.35rem 0 .4rem; line-height:1.35; }
+.ins p { font-size:.94rem; margin-top:.3rem; max-width:80ch; }
+.how { color:var(--soft); font-size:.88rem; margin-top:.35rem; max-width:80ch; }
 .login { max-width:400px; margin:12vh auto 0; }
 .login label { display:block; margin:1.2rem 0 .35rem; font-size:.92rem; }
 .login input { width:100%; padding:.7rem .8rem; border:1px solid var(--soft); border-radius:8px; font:inherit; background:var(--card); color:var(--ink); }
@@ -100,14 +111,26 @@ tr:last-child td { border-bottom:0; }
   {% if r.kit and kind != 'reading' %}<div class="tile"><span>Newsletter sign-ups</span><b>{{ '{:,}'.format(r.kit_new) }}</b></div>{% endif %}
 </div>
 
-<div class="callout">
-{% if r.worst %}<strong>Biggest drop: {{ r.worst.from|lower }} → {{ r.worst.to|lower }}</strong>{{ r.worst.lost }} of {{ r.worst.of }} people left here.
-{% else %}<strong>Too early to point at a drop</strong>At least 20 people need to reach a step before its drop means anything.{% endif %}
-</div>
+<section class="card">
+  <h2>What the numbers say</h2>
+  <p class="sub">Worked out from the numbers on this page. Problems first, then what's working, then patterns worth knowing.</p>
+  {% if r.insights.early %}<div class="early"><strong>{{ r.insights.early.title }}</strong> {{ r.insights.early.text }}</div>{% endif %}
+  {% for i in r.insights["items"] %}
+  <article class="ins ins-{{ i.tone }}">
+    <div class="ins-head"><span class="chip">{{ {'watch':'Needs attention','good':'Working well','info':'Good to know'}[i.tone] }}</span><span class="sure">{{ i.sure }} · {{ i.basis }}</span></div>
+    <h3>{{ i.title }}</h3>
+    {% if i.means %}<p><b>What it means:</b> {{ i.means }}</p>{% endif %}
+    {% if i.try %}<p><b>What to try:</b> {{ i["try"] }}</p>{% endif %}
+  </article>
+  {% else %}
+  <p class="sub" style="margin-top:.8rem">Nothing stands out yet. Findings appear once at least 10 people have reached a step.</p>
+  {% endfor %}
+</section>
 
 <section class="card">
   <h2>Where people leave</h2>
   <p class="sub">{{ r.read_no_buy }} saw a preview and didn't buy.</p>
+  <p class="how">Each bar is how many visits reached that step. The percentage is how many of the people at the step before carried on. The highlighted row is the biggest drop: the place where improving the page pays off most.</p>
   <div style="margin-top:.8rem">
   {% for s in r.funnel %}
     <div class="step{% if s.worst %} worst{% endif %}">
@@ -127,12 +150,14 @@ tr:last-child td { border-bottom:0; }
   </section>
   <section class="card">
     <h2>Second thoughts and errors</h2>
+    <p class="how">Coming back to a saved preview is a good sign: they are thinking about buying. Errors should stay at or near zero; tell me if one starts climbing.</p>
     <table>{% for l, n in r.trouble %}<tr><td>{{ l }}</td><td>{{ n }}</td></tr>{% endfor %}</table>
   </section>
 </div>
 
 <section class="card">
   <h2>Day by day</h2>
+  <p class="how">Spikes usually line up with a post or story. Compare the busy days with what you published to see what sends people.</p>
   <div class="days">
   {% for c in r.charts %}
     <div><div>{{ c.label }}</div><p class="sub">Busiest day: {{ c.max }}</p>
@@ -142,7 +167,7 @@ tr:last-child td { border-bottom:0; }
   </div>
 </section>
 
-<section class="card"><h2>By page</h2>{{ table('Page', r.pages) }}</section>
+<section class="card"><h2>By page</h2><p class="how">“Visits that preview” shows how well a page gets people to try the free reading. “Previews that buy” shows how well the reading and offer turn into sales.</p>{{ table('Page', r.pages) }}</section>
 
 <section class="card">
   <h2>Newsletter sign-ups from Kit</h2>
@@ -157,8 +182,8 @@ tr:last-child td { border-bottom:0; }
   <p class="sub">Kit couldn't be reached just now, so the sign-ups are missing. Reload in a minute. The rest of the page is unaffected.</p>
   {% endif %}
 </section>
-<section class="card"><h2>By device</h2>{{ table('Device', r.devices) }}</section>
-<section class="card"><h2>Where visitors came from</h2>{{ table('Source', r.sources) }}</section>
+<section class="card"><h2>By device</h2><p class="how">If one device has a much lower “visits that preview”, something on that screen size is likely getting in the way.</p>{{ table('Device', r.devices) }}</section>
+<section class="card"><h2>Where visitors came from</h2><p class="how">“instagram.com” and “ig” are both Instagram. Sources with fewer than 10 visits can't tell you much yet.</p>{{ table('Source', r.sources) }}</section>
 
 <p class="note">A visit is one opening of a page, so someone who comes back tomorrow counts twice. Your own visits aren't counted in any browser where you've opened this dashboard. A buyer who closes the tab before returning from Stripe isn't counted here, so use Stripe for exact sales.</p>
 {% endif %}
