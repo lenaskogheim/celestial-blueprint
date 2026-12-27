@@ -153,6 +153,11 @@ tr:last-child td { border-bottom:0; }
     <p class="how">Coming back to a saved preview is a good sign: they are thinking about buying. Errors should stay at or near zero; tell me if one starts climbing.</p>
     <table>{% for l, n in r.trouble %}<tr><td>{{ l }}</td><td>{{ n }}</td></tr>{% endfor %}</table>
   </section>
+  <section class="card">
+    <h2>Preview email</h2>
+    <p class="how">Everyone who gets a preview is emailed a copy with a buy button that opens Stripe with their details filled in. The button works for 72 hours. Counted from 27 Dec 2026. Sales here are also included in “Paid” above.</p>
+    <table>{% for l, n in r.email %}<tr><td>{{ l }}</td><td>{{ n }}</td></tr>{% endfor %}</table>
+  </section>
 </div>
 
 <section class="card">

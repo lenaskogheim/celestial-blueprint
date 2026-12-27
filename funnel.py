@@ -51,6 +51,9 @@ QUIZ_CHOICES = [("q_love", "Chose Love"), ("q_purpose", "Chose Purpose"), ("q_sh
                 ("inside", "After the preview: read what's inside"), ("price", "After the preview: reached the price"),
                 ("faq", "After the preview: reached the questions"),
                 ("back_to_quiz", "Went back to the quiz after the preview")]
+# Counted by the server only, never accepted from browsers
+EMAIL_STEPS = [("email_sent", "Got their preview by email"), ("email_click", "Clicked buy in the email"),
+               ("email_paid", "Paid through the email")]
 CLIENT_STEPS = {s for s, _ in FUNNEL + SCROLL + TROUBLE + QUIZ_FUNNEL + QUIZ_CHOICES} - {"paid"}
 BOTS = re.compile(r"bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|monitor", re.I)
 COOKIE = "funnel_owner"
@@ -106,6 +109,20 @@ def cancel_suffix(data):
     return "&fv=" + tag.split("|")[0] if tag else ""
 
 
+def track_email(kind, meta, step, live=True):
+    """Count a preview-email step on the visit that asked for the preview. Never raises."""
+    try:
+        if not _key() or not live or (step != "email_sent" and _is_owner()):
+            return
+        if (meta or {}).get("src") == "reading":
+            kind = "reading"
+        c = _clean(*(str((meta or {}).get("funnel", "")).split("|") + ["", "", ""])[:3])
+        if c:
+            _pool.submit(_store, c[0], kind, step, c[1], c[2])
+    except Exception as e:
+        print(f"[funnel] could not count {step}: {type(e).__name__}")
+
+
 def track_paid(kind, session):
     """Count a verified payment. Reloading the thank-you page does not count it twice. Never raises."""
     try:
@@ -118,6 +135,8 @@ def track_paid(kind, session):
         if not c:
             c = (hashlib.sha256(session.id.encode()).hexdigest()[:24], "", "")
         _pool.submit(_store, c[0], kind, "paid", c[1], c[2])
+        if meta.get("via") == "preview-email":
+            _pool.submit(_store, c[0], kind, "email_paid", c[1], c[2])
     except Exception as e:
         print(f"[funnel] could not count payment: {type(e).__name__}")
 
@@ -195,6 +214,7 @@ def build_report(rows, days, kind, today):
         "scroll_sub": "Share of quiz visits. People who went back and changed their mind count for each choice."
                       if kind == "reading" else "Share of visits that spent at least a second on each section.",
         "trouble": [(l, t[s]) for s, l in TROUBLE],
+        "email": [(l, t[s]) for s, l in EMAIL_STEPS],
         "pages": [line(v, [r for r in rows if r["kind"] == k]) for k, v in KINDS.items()],
         "devices": [line(l, [r for r in shown if r["device"] == d]) for d, l in (("phone", "Phone"), ("computer", "Computer or tablet"))],
         "sources": sources[:12],

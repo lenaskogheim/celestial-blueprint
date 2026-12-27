@@ -10,6 +10,7 @@ app = Flask(__name__)
 
 import funnel
 import quiz
+import preview_email
 app.register_blueprint(funnel.bp)
 
 # Stripe configuration
@@ -1340,6 +1341,95 @@ def purpose():
         meta_data="null")
 
 
+# ── Preview email: one-tap checkout from the email. Same product and details as the buy button on the page. ──
+CHECKOUT_PRODUCTS = {
+    "purpose": ("The Purpose Blueprint", "Your personalised astrology report — Life Purpose, Career & Personal Brand", None),
+    "love": ("The Love Blueprint", "Your personalised astrology report — Love, Desire & Relationship patterns from your birth chart", "love-blueprint"),
+    "shadow": ("The Shadow Blueprint", "Your personalised shadow-work astrology report, the wound, the pattern, and the hidden gift in your birth chart", "shadow-blueprint"),
+}
+
+
+def _checkout_line(kind):
+    title, desc, _ = CHECKOUT_PRODUCTS[kind]
+    return [{"price_data": {"currency": "eur", "unit_amount": PRICE_EUR,
+                            "product_data": {"name": title, "description": desc}}, "quantity": 1}]
+
+
+BUY_LINK_HOURS = 72
+
+
+def _buy_box():
+    """Encryption for the email buy link, keyed from a secret only the server has (no extra setting needed)."""
+    import hmac, hashlib
+    from cryptography.fernet import Fernet
+    secret = os.environ.get("STRIPE_SECRET_KEY", "") or os.environ.get("FUNNEL_KEY", "")
+    if not secret:
+        raise RuntimeError("no secret for buy links")
+    key = hmac.new(secret.encode(), b"preview-email-buy-link-v1", hashlib.sha256).digest()
+    return Fernet(base64.urlsafe_b64encode(key))
+
+
+def email_buy_link(kind, data, host_url):
+    """The buy button in the preview email. Their details are locked inside the link (encrypted, unreadable
+    without the server's key) and nothing is stored anywhere: no database, and nothing at Stripe until they
+    tap it. The link stops working after BUY_LINK_HOURS."""
+    import zlib
+    name, email = data.get("name", "").strip(), data.get("email", "").strip()
+    if not (name and email and data.get("date") and data.get("time") and data.get("lat") and data.get("lng")):
+        return None
+    meta = {
+        "name": name, "email": email,
+        "date": data.get("date", ""), "time": data.get("time", ""),
+        "city": data.get("city", ""), "country": data.get("country", ""),
+        "lat": str(data.get("lat", "")), "lng": str(data.get("lng", "")),
+        "tz": data.get("tz", "UTC"),
+        "marketingOptIn": "true" if data.get("marketingOptIn") else "false",
+        "funnel": funnel.checkout_tag(data),
+        "via": "preview-email",
+        **quiz.meta(kind, data),
+    }
+    if CHECKOUT_PRODUCTS[kind][2]:
+        meta["report"] = CHECKOUT_PRODUCTS[kind][2]
+    packed = {"m": meta, "c": f"{quiz.back_path(data, kind)}cancelled=true{funnel.cancel_suffix(data)}"}
+    token = _buy_box().encrypt(zlib.compress(json.dumps(packed, separators=(",", ":")).encode())).decode()
+    return f"{host_url}buy/{kind}/{token}"
+
+
+@app.route("/buy/<kind>/<token>")
+def buy_from_email(kind, token):
+    """Tap in the preview email: unlock the details and open Stripe checkout with them filled in,
+    exactly as the buy button on the page does. Expired or damaged link: the report's page."""
+    import re as _re, zlib
+    if kind not in CHECKOUT_PRODUCTS:
+        return redirect("/")
+    if not _re.fullmatch(r"[A-Za-z0-9_=-]{40,4000}", token or ""):
+        return redirect("/" + kind)
+    try:
+        from cryptography.fernet import InvalidToken
+        try:
+            packed = json.loads(zlib.decompress(_buy_box().decrypt(token.encode(), ttl=BUY_LINK_HOURS * 3600)))
+        except InvalidToken:
+            return redirect("/" + kind)
+        meta = packed["m"]
+        import stripe as stripe_lib
+        stripe_lib.api_key = os.environ.get("STRIPE_SECRET_KEY", "")
+        session = stripe_lib.checkout.Session.create(
+            allowed_payment_method_types=["card"],
+            allow_promotion_codes=True,
+            line_items=_checkout_line(kind),
+            mode="payment",
+            customer_email=meta.get("email") or None,
+            success_url=f"{request.host_url}{kind}/payment-success?session_id={{CHECKOUT_SESSION_ID}}",
+            cancel_url=f"{request.host_url}{packed.get('c', kind + '?')}",
+            metadata=meta,
+        )
+        funnel.track_email(kind, meta, "email_click", session.livemode)
+        return redirect(session.url, code=303)
+    except Exception as e:
+        print(f"[buy] could not open checkout: {type(e).__name__}: {e}")
+        return redirect("/" + kind)
+
+
 @app.route("/generate", methods=["POST"])
 def generate():
     data = request.json
@@ -1403,7 +1493,9 @@ def generate():
             yield f"data: {json.dumps({'type':'text','content':cleaned})}\n\n"
         yield f"data: {json.dumps({'type':'done','email':email})}\n\n"
 
-    return Response(stream(), mimetype="text/event-stream",
+    return Response(preview_email.tee(stream(), "purpose", name, email, data, send_report_email, f"€{PRICE_EUR // 100}",
+                                            functools.partial(email_buy_link, "purpose", dict(data), request.host_url),
+                                            functools.partial(funnel.track_email, "purpose", {"funnel": funnel.checkout_tag(data), **quiz.meta("purpose", data)}, "email_sent")), mimetype="text/event-stream",
                    headers={"Cache-Control":"no-cache","X-Accel-Buffering":"no"})
 
 
@@ -2296,7 +2388,9 @@ def love_generate():
             yield f"data: {json.dumps({'type':'text','content':clean_dashes(buffer)})}\n\n"
         yield f"data: {json.dumps({'type':'done','email':email})}\n\n"
 
-    return Response(stream(), mimetype="text/event-stream",
+    return Response(preview_email.tee(stream(), "love", name, email, data, send_report_email, f"€{PRICE_EUR // 100}",
+                                            functools.partial(email_buy_link, "love", dict(data), request.host_url),
+                                            functools.partial(funnel.track_email, "love", {"funnel": funnel.checkout_tag(data), **quiz.meta("love", data)}, "email_sent")), mimetype="text/event-stream",
                    headers={"Cache-Control":"no-cache","X-Accel-Buffering":"no"})
 
 
@@ -2847,7 +2941,9 @@ def shadow_generate():
             yield f"data: {json.dumps({'type':'text','content':clean_dashes(buffer)})}\n\n"
         yield f"data: {json.dumps({'type':'done','email':email})}\n\n"
 
-    return Response(stream(), mimetype="text/event-stream",
+    return Response(preview_email.tee(stream(), "shadow", name, email, data, send_report_email, f"€{PRICE_EUR // 100}",
+                                            functools.partial(email_buy_link, "shadow", dict(data), request.host_url),
+                                            functools.partial(funnel.track_email, "shadow", {"funnel": funnel.checkout_tag(data), **quiz.meta("shadow", data)}, "email_sent")), mimetype="text/event-stream",
                    headers={"Cache-Control":"no-cache","X-Accel-Buffering":"no"})
 
 
