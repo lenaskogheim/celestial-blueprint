@@ -955,6 +955,7 @@ var CITIES = [
 ];
 </script>
 <script src="/static/steps.js"></script>
+<script src="/static/paywall.js?v=20261230"></script>
 <script>
 /* the page must work even if the counter script is blocked */
 window.funnel = window.funnel || function () {};
@@ -1855,18 +1856,7 @@ function showPaywall() {
     '<div class="confirm-ornament">✦</div>' +
     '<h3>Unlock Your Blueprint</h3>' +
     '<p class="confirm-teaser">This is a glimpse of what your chart holds. Unlock your complete Celestial Blueprint as a beautifully designed PDF sent straight to your inbox.</p>' +
-    '<div class="confirm-sections">' +
-      '<div class="section-label">Your Full Report Includes</div>' +
-      '<div class="section-item">Your IC: Where You Come From</div>' +
-      '<div class="section-item">Your Life Purpose</div>' +
-      '<div class="section-item">Your Career Path &amp; Calling</div>' +
-      '<div class="section-item">Careers That Fit Your Chart</div>' +
-      '<div class="section-item">Your Unique Gifts</div>' +
-      '<div class="section-item">Your Greatest Challenges</div>' +
-      '<div class="section-item">Your Business &amp; Personal Brand Blueprint</div>' +
-      '<div class="section-item">A Message From Your Chart</div>' +
-      '<div class="section-item">Your First Three Steps</div>' +
-    '</div>' +
+    paywallExtras('purpose') +
     '<button id="paywallBtn" class="paywall-btn" onclick="triggerPayment()">Get Your Full Blueprint &middot; &euro;27</button>' +
     '<p class="confirm-note">Secure payment via Stripe &middot; PDF sent to <strong>' + currentEmail + '</strong></p>';
   document.getElementById('reportBody').appendChild(div);

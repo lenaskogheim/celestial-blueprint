@@ -494,6 +494,7 @@ input[type=text], input[type=email], input[type=date], input[type=time] { width:
 </div>
 
 <script src="/static/steps.js"></script>
+<script src="/static/paywall.js?v=20261230"></script>
 <script>
 /* the page must work even if the counter script is blocked */
 window.funnel = window.funnel || function () {};
@@ -873,18 +874,7 @@ function showPaywall() {
     '<div class="confirm-ornament">✦</div>' +
     '<h3>Unlock Your Shadow Blueprint</h3>' +
     '<p class="confirm-teaser">This is a glimpse of what your chart holds. Unlock your complete Shadow Blueprint as a beautifully designed PDF sent straight to your inbox.</p>' +
-    '<div class="confirm-sections">' +
-      '<div class="section-label">Your Full Report Includes</div>' +
-      '<div class="section-item">Your Shadow Signature</div>' +
-      '<div class="section-item">The Wound: Chiron</div>' +
-      '<div class="section-item">The Pattern: South Node &amp; Saturn</div>' +
-      '<div class="section-item">The Hidden Room: The 12th House</div>' +
-      '<div class="section-item">The Transformer: Pluto</div>' +
-      '<div class="section-item">How Your Shadow Speaks</div>' +
-      '<div class="section-item">The Hidden Gift</div>' +
-      '<div class="section-item">A Message From Your Shadow</div>' +
-      '<div class="section-item">Your Integration Practices</div>' +
-    '</div>' +
+    paywallExtras('shadow') +
     '<button id="paywallBtn" class="paywall-btn" onclick="triggerPayment()">Get Your Shadow Blueprint &middot; &euro;27</button>' +
     '<div id="paywallError" style="display:none;color:#C04C2D;margin-top:1rem;font-weight:600;line-height:1.5;"></div>' +
     '<p class="confirm-note">Secure payment via Stripe &middot; PDF sent to <strong>' + currentEmail + '</strong></p>';

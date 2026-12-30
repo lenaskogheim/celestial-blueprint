@@ -489,6 +489,7 @@ input[type=text], input[type=email], input[type=date], input[type=time] { width:
 </div>
 
 <script src="/static/steps.js"></script>
+<script src="/static/paywall.js?v=20261230"></script>
 <script>
 /* the page must work even if the counter script is blocked */
 window.funnel = window.funnel || function () {};
@@ -868,20 +869,7 @@ function showPaywall() {
     '<div class="confirm-ornament">✦</div>' +
     '<h3>Unlock Your Love Blueprint</h3>' +
     '<p class="confirm-teaser">This is a glimpse of what your chart holds. Unlock your complete Love Blueprint as a beautifully designed PDF sent straight to your inbox.</p>' +
-    '<div class="confirm-sections">' +
-      '<div class="section-label">Your Full Report Includes</div>' +
-      '<div class="section-item">Your Love Signature</div>' +
-      '<div class="section-item">How You Love: Venus</div>' +
-      '<div class="section-item">What You Desire: Mars</div>' +
-      '<div class="section-item">What You Need to Feel Safe: The Moon</div>' +
-      '<div class="section-item">The 5th House: Romance, Play, and How You Date</div>' +
-      '<div class="section-item">The Partner You Seek: 7th House</div>' +
-      '<div class="section-item">The Pattern You Keep Repeating</div>' +
-      '<div class="section-item">What Happens When Love Goes Deep: 8th House</div>' +
-      '<div class="section-item">Your Love Language From the Chart</div>' +
-      '<div class="section-item">A Message From Your Chart</div>' +
-      '<div class="section-item">Your First Three Steps</div>' +
-    '</div>' +
+    paywallExtras('love') +
     '<button id="paywallBtn" class="paywall-btn" onclick="triggerPayment()">Get Your Love Blueprint &middot; &euro;27</button>' +
     '<div id="paywallError" style="display:none;color:#C04C2D;margin-top:1rem;font-weight:600;line-height:1.5;"></div>' +
     '<p class="confirm-note">Secure payment via Stripe &middot; PDF sent to <strong>' + currentEmail + '</strong></p>';

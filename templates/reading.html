@@ -389,6 +389,7 @@ input[type=text], input[type=email], input[type=date], input[type=time] { width:
 </div>
 
 <script src="/static/steps.js"></script>
+<script src="/static/paywall.js?v=20261230"></script>
 <script>
 window.funnel = window.funnel || function () {};
 window.funnelTag = window.funnelTag || function () { return ''; };
@@ -634,6 +635,13 @@ function removeCursor() {
   showPaywall();
 }
 
+/* their quiz answer for the buy box: their own words, or the situation they tapped */
+function youToldMe() {
+  var p = _currentPayload || {}, sid = p.situation || '', q = (p.details || '').trim();
+  if (!q) { (SITUATIONS[kind] || []).forEach(function (o) { if (o[0] === sid && sid !== 'other') q = o[1]; }); }
+  if (q.length > 220) q = q.slice(0, 217).replace(/\s+\S*$/, '') + '…';
+  return { quote: q, situation: sid };
+}
 function showPaywall() {
   if ($('paywallBlock')) return;
   var k = KINDS[kind], div = document.createElement('div');
@@ -641,8 +649,7 @@ function showPaywall() {
   div.innerHTML = '<div class="confirm-ornament">✦</div>' +
     '<h3>Unlock Your ' + k.title + '</h3>' +
     '<p class="confirm-teaser">This is a glimpse of what your chart holds. Your complete ' + k.title + ' answers what you came here with, chapter by chapter, as a beautifully designed PDF sent straight to your inbox.</p>' +
-    '<div class="confirm-sections"><div class="section-label">Your Full Report Includes</div>' +
-      k.items.map(function (t) { return '<div class="section-item">' + esc(t) + '</div>'; }).join('') + '</div>' +
+    paywallExtras(kind, youToldMe()) +
     '<button id="paywallBtn" class="paywall-btn" onclick="triggerPayment()">Get Your ' + k.title + ' &middot; &euro;27</button>' +
     '<div id="paywallError" style="display:none;color:#AA3157;margin-top:1rem;font-weight:700;line-height:1.5;"></div>' +
     '<p class="confirm-note">Secure payment via Stripe &middot; PDF sent to <strong>' + esc(currentEmail) + '</strong></p>' +
