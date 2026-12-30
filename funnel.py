@@ -117,8 +117,9 @@ def track_email(kind, meta, step, live=True):
         if (meta or {}).get("src") == "reading":
             kind = "reading"
         c = _clean(*(str((meta or {}).get("funnel", "")).split("|") + ["", "", ""])[:3])
-        if c:
-            _pool.submit(_store, c[0], kind, step, c[1], c[2])
+        if not c:  # no visit tag: still count it, on a one-off anonymous id
+            c = (os.urandom(12).hex(), "", "")
+        _pool.submit(_store, c[0], kind, step, c[1], c[2])
     except Exception as e:
         print(f"[funnel] could not count {step}: {type(e).__name__}")
 

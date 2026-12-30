@@ -695,7 +695,7 @@ function handleSubmit() {
   if (!selectedCity && !cityText) { showError('Please enter your place of birth.'); return; }
 
   function proceed(city) {
-    var payload = { name: name, email: email, date: date, time: time, city: city.name, country: city.country, lat: city.lat, lng: city.lng, tz: city.tz, marketingOptIn: marketingOptIn };
+    var payload = { name: name, email: email, date: date, time: time, city: city.name, country: city.country, lat: city.lat, lng: city.lng, tz: city.tz, marketingOptIn: marketingOptIn, funnel: funnelTag() };
     _currentPayload = payload; _isPaidFlow = false;
     showLoading(); generateReport(payload);
   }

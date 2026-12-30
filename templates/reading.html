@@ -509,7 +509,7 @@ $('submitBtn').addEventListener('click', function () {
   if (!selectedCity && !cityText) { showError('Please enter your place of birth.'); return; }
   function proceed(city) {
     var payload = { name:name, email:email, date:date, time:time, city:city.name, country:city.country, lat:city.lat, lng:city.lng, tz:city.tz,
-                    marketingOptIn:$('marketingOptIn').checked, situation:situation, details:$('details').value.trim(), from:'reading' };
+                    marketingOptIn:$('marketingOptIn').checked, situation:situation, details:$('details').value.trim(), from:'reading', funnel:funnelTag() };
     _currentPayload = payload; showLoading(); generateReport(payload);
   }
   if (selectedCity) { proceed(selectedCity); return; }
