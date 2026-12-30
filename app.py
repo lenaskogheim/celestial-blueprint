@@ -1197,7 +1197,7 @@ def background_generate_and_send(email, chart, birth_info):
         pdf_bytes = generate_pdf(pdf_html)
         # Build short personal email body
         email_body = build_email_body_html(chart["name"])
-        send_report_email(
+        return send_report_email(
             email, chart["name"], email_body, pdf_bytes,
             subject=f"Your Purpose Blueprint ✦ {chart['name']}",
             filename=f"{chart['name']}-purpose-blueprint.pdf"
@@ -1603,6 +1603,34 @@ def payment_success():
             auto_generate=False, chart_data="null", meta_data="null")
 
 
+# Each paid order gets its report written and emailed once. The thank-you page used to start it on every
+# load, so a reload, or a phone reopening the tab later, sent the report again (and paid for it again).
+# One gunicorn worker (gunicorn.conf.py), so this in-memory list covers every request until the next deploy;
+# the thank-you page also remembers it in the buyer's browser.
+_reports_started = set()
+_reports_lock = threading.Lock()
+
+
+def claim_report(session_id):
+    """True the first time a paid session asks for its report, False on any repeat."""
+    with _reports_lock:
+        if session_id in _reports_started:
+            return False
+        _reports_started.add(session_id)
+        return True
+
+
+def run_report_once(session_id, fn, *args):
+    """Background job: write and email the report. If it fails, forget the claim so a later request can try again."""
+    ok = False
+    try:
+        ok = fn(*args)
+    finally:
+        if not ok:
+            with _reports_lock:
+                _reports_started.discard(session_id)
+
+
 @app.route("/generate-after-payment", methods=["POST"])
 def generate_after_payment():
     """Stream report for a verified paid session. Fetches birth data
@@ -1669,12 +1697,18 @@ def generate_after_payment():
                 date=date_str, city=city, country=country)
 
     # Start background full report + email
+    if not claim_report(session.id):
+        print(f"[after-payment] report already started for {session.id[:20]}, not sending again")
+        return jsonify({"status": "already_started"})
+
     thread = threading.Thread(
-        target=background_generate_and_send,
-        args=(email, chart, birth_info),
+        target=run_report_once,
+        args=(session.id, background_generate_and_send, email, chart, birth_info),
         daemon=True
     )
     thread.start()
+    if data.get("quiet"):  # the thank-you page only needs it started, not the on-screen text
+        return jsonify({"status": "started"})
 
     # Stream the preview exactly like /generate
     preview_prompt = quiz.with_situation("purpose", build_prompt(chart, birth_info, preview_only=True), birth_info, preview=True, name=chart["name"])
@@ -2217,7 +2251,7 @@ def background_generate_and_send_love(email, chart, birth_info):
         pdf_html = build_love_pdf_html_v2(chart["name"], report_text, birth_info, chart)
         pdf_bytes = generate_pdf(pdf_html)
         email_body = build_love_email_body_html(chart["name"])
-        send_report_email(
+        return send_report_email(
             email, chart["name"], email_body, pdf_bytes,
             subject=f"Your Love Blueprint ✦ {chart['name']}",
             filename=f"{chart['name']}-love-blueprint.pdf"
@@ -2517,12 +2551,18 @@ def love_generate_after_payment():
     log_customer(name=name, email=email, marketing_opt_in=marketing_opt_in,
                 date=date_str, city=city, country=country, tag_name="love-blueprint")
 
+    if not claim_report(session.id):
+        print(f"[after-payment] report already started for {session.id[:20]}, not sending again")
+        return jsonify({"status": "already_started"})
+
     thread = threading.Thread(
-        target=background_generate_and_send_love,
-        args=(email, chart, birth_info),
+        target=run_report_once,
+        args=(session.id, background_generate_and_send_love, email, chart, birth_info),
         daemon=True
     )
     thread.start()
+    if data.get("quiet"):  # the thank-you page only needs it started, not the on-screen text
+        return jsonify({"status": "started"})
 
     preview_prompt = quiz.with_situation("love", build_love_prompt(chart, birth_info, preview_only=True), birth_info, preview=True, name=chart["name"])
     client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY", ""))
@@ -2854,7 +2894,7 @@ def background_generate_and_send_shadow(email, chart, birth_info):
         pdf_html = build_space_report_html("shadow", chart["name"], report_text, birth_info, chart)
         pdf_bytes = generate_pdf(pdf_html)
         email_body = build_shadow_email_body_html(chart["name"])
-        send_report_email(
+        return send_report_email(
             email, chart["name"], email_body, pdf_bytes,
             subject=f"Your Shadow Blueprint ✦ {chart['name']}",
             filename=f"{chart['name']}-shadow-blueprint.pdf"
@@ -3070,12 +3110,18 @@ def shadow_generate_after_payment():
     log_customer(name=name, email=email, marketing_opt_in=marketing_opt_in,
                 date=date_str, city=city, country=country, tag_name="shadow-blueprint")
 
+    if not claim_report(session.id):
+        print(f"[after-payment] report already started for {session.id[:20]}, not sending again")
+        return jsonify({"status": "already_started"})
+
     thread = threading.Thread(
-        target=background_generate_and_send_shadow,
-        args=(email, chart, birth_info),
+        target=run_report_once,
+        args=(session.id, background_generate_and_send_shadow, email, chart, birth_info),
         daemon=True
     )
     thread.start()
+    if data.get("quiet"):  # the thank-you page only needs it started, not the on-screen text
+        return jsonify({"status": "started"})
 
     preview_prompt = quiz.with_situation("shadow", build_shadow_prompt(chart, birth_info, preview_only=True), birth_info, preview=True, name=chart["name"])
     client = anthropic.Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY", ""))

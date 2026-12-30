@@ -126,11 +126,15 @@ footer .links a:hover { text-decoration:underline; }
     var sessionId = {{ session_id | tojson }};
     if (!sessionId) return;
     try { localStorage.setItem({{ T.paid | tojson }}, '1'); } catch (e) {}
+    // Start the report once per payment. A reload, or the phone reopening this tab later, must not send it again
+    // (the server also refuses repeats).
+    var sentKey = 'report_started_' + sessionId;
+    try { if (localStorage.getItem(sentKey)) return; localStorage.setItem(sentKey, '1'); } catch (e) {}
     // Fire-and-forget: the server writes the report in the background and emails it
     fetch({{ T.after | tojson }}, {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({session_id: sessionId})
+      body: JSON.stringify({session_id: sessionId, quiet: true})
     }).catch(function() {});
   })();
 </script>
